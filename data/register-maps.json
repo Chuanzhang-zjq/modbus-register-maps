@@ -1,0 +1,2997 @@
+{
+  "name": "ModbusBench Industrial Modbus RTU Register Map Dataset",
+  "version": "0.2",
+  "updated": "2026-12-09",
+  "homepage": "https://modbusbench.odbus-ench.workers.dev/",
+  "llms_txt": "https://modbusbench.odbus-ench.workers.dev/llms.txt",
+  "llms_full_txt": "https://modbusbench.odbus-ench.workers.dev/llms-full.txt",
+  "crc16_algorithm": "CRC-16/MODBUS (poly 0xA001, init 0xFFFF, transmitted Lo-Hi)",
+  "device_count": 24,
+  "devices": [
+    {
+      "slug": "generic-electromagnetic-flowmeter",
+      "name": "Generic Electromagnetic Flowmeter (DN15–DN1000)",
+      "vendor": "Standard Magmeter Profile",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/generic-electromagnetic-flowmeter/",
+      "serial_defaults": "9600 bps, 8-N-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Common Modbus RTU register layout used across standard industrial magnetic flow converters (DN15–DN1000) for instantaneous flow, pipe velocity, forward/reverse totalizers, and empty-pipe excitation alarms.",
+      "gotchas": [
+        "Many Chinese and OEM electromagnetic flow converters store IEEE-754 Float32 in ABCD (big-endian) or CDAB (word-swapped) order. If a 50 m³/h pipe reads 1e-38 or 4.2e+20, switch ABCD ↔ CDAB first.",
+        "Totalizers are often split into a 32-bit integer part (m³) and a separate Float32 decimal fraction to avoid IEEE-754 precision loss after 16,777,216 counts.",
+        "Ensure the flowmeter electrode grounding ring is bonded to the fluid and RS-485 shield is grounded at one end only to prevent coil-excitation noise on the serial bus."
+      ],
+      "registers": [
+        {
+          "parameter": "Instantaneous Flow Rate",
+          "function_code": 3,
+          "address_1_based": "42001",
+          "address_0_based_dec": 2000,
+          "address_0_based_hex": "0x07D0",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³/h",
+          "note": "Real-time volumetric flow",
+          "rtu_read_frame_slave1_hex": "01 03 07 D0 00 02 C4 86"
+        },
+        {
+          "parameter": "Flow Velocity",
+          "function_code": 3,
+          "address_1_based": "42003",
+          "address_0_based_dec": 2002,
+          "address_0_based_hex": "0x07D2",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m/s",
+          "note": "Optimal magmeter range: 1.0–3.0 m/s",
+          "rtu_read_frame_slave1_hex": "01 03 07 D2 00 02 65 46"
+        },
+        {
+          "parameter": "Flow Percentage",
+          "function_code": 3,
+          "address_1_based": "42005",
+          "address_0_based_dec": 2004,
+          "address_0_based_hex": "0x07D4",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "%",
+          "note": "Percent of full-scale upper range value",
+          "rtu_read_frame_slave1_hex": "01 03 07 D4 00 02 85 47"
+        },
+        {
+          "parameter": "Forward Totalizer (Integer)",
+          "function_code": 3,
+          "address_1_based": "42007",
+          "address_0_based_dec": 2006,
+          "address_0_based_hex": "0x07D6",
+          "quantity": 2,
+          "data_type": "UInt32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Cumulative positive flow integer part",
+          "rtu_read_frame_slave1_hex": "01 03 07 D6 00 02 24 87"
+        },
+        {
+          "parameter": "Forward Totalizer (Decimal)",
+          "function_code": 3,
+          "address_1_based": "42009",
+          "address_0_based_dec": 2008,
+          "address_0_based_hex": "0x07D8",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Fractional part (0.000–0.999)",
+          "rtu_read_frame_slave1_hex": "01 03 07 D8 00 02 45 44"
+        },
+        {
+          "parameter": "Reverse Totalizer (Integer)",
+          "function_code": 3,
+          "address_1_based": "42011",
+          "address_0_based_dec": 2010,
+          "address_0_based_hex": "0x07DA",
+          "quantity": 2,
+          "data_type": "UInt32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Cumulative reverse flow integer part",
+          "rtu_read_frame_slave1_hex": "01 03 07 DA 00 02 E4 84"
+        },
+        {
+          "parameter": "Alarm Status Bitmap",
+          "function_code": 3,
+          "address_1_based": "42013",
+          "address_0_based_dec": 2012,
+          "address_0_based_hex": "0x07DC",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Bit0: Empty Pipe, Bit1: Coil Fault, Bit2: Upper Limit",
+          "rtu_read_frame_slave1_hex": "01 03 07 DC 00 01 44 84"
+        },
+        {
+          "parameter": "Flow Direction & Unit Code",
+          "function_code": 3,
+          "address_1_based": "42014",
+          "address_0_based_dec": 2013,
+          "address_0_based_hex": "0x07DD",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "enum",
+          "note": "0=m³/h, 1=L/s, 2=GPM",
+          "rtu_read_frame_slave1_hex": "01 03 07 DD 00 01 15 44"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why does my electromagnetic flowmeter return Illegal Data Address (0x02)?",
+          "a": "Most magmeters require reading Float32 pairs starting on an even register boundary with Quantity = 2 (or a multiple of 2). Reading 1 register of a 32-bit float triggers Exception 0x02."
+        },
+        {
+          "q": "What baud rate do industrial magmeters ship with?",
+          "a": "9600 bps, 8 data bits, No parity, 1 stop bit (9600-8-N-1) at Slave ID 1 is the most common factory default, though some European converters default to 19200-8-E-1."
+        },
+        {
+          "q": "Why does the totalizer stop incrementing above 16 million on a single Float32?",
+          "a": "Standard 32-bit IEEE-754 floats only have 24 bits of mantissa (~7 decimal digits). Well-designed magmeters split totalizers into a 32-bit integer register plus a decimal float register."
+        }
+      ]
+    },
+    {
+      "slug": "krohne-ifc-300",
+      "name": "Krohne OPTIFLUX / IFC 300 Magmeter",
+      "vendor": "Krohne",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/krohne-ifc-300/",
+      "serial_defaults": "19200 bps, 8-E-1 (or 9600-8-N-1), RS-485 RTU",
+      "byte_order": "ABCD",
+      "default_function_code": 4,
+      "summary": "Reference Modbus RTU input and holding register map for Krohne IFC 300 electromagnetic signal converters (OPTIFLUX 2300 / 4300 / 5300) covering volume flow, velocity, conductivity, and totalizer counters.",
+      "gotchas": [
+        "Krohne IFC 300 commonly uses Function Code 04 (Read Input Registers, 3xxxx) for live process measurements and Function Code 03 for configuration parameters.",
+        "Factory Modbus parity on European Krohne units is frequently Even (8-E-1) at 19200 bps — check menu C6.1 / Communication on the local display before assuming 9600-8-N-1.",
+        "Verify register numbering offset: Krohne manuals often list 30001-based addresses; subtract 30001 to get the 0-based wire address sent in RTU frames."
+      ],
+      "registers": [
+        {
+          "parameter": "Volume Flow Rate",
+          "function_code": 4,
+          "address_1_based": "30001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³/s (scaled)",
+          "note": "Primary volumetric flow measurement",
+          "rtu_read_frame_slave1_hex": "01 04 00 00 00 02 71 CB"
+        },
+        {
+          "parameter": "Mass Flow Rate",
+          "function_code": 4,
+          "address_1_based": "30003",
+          "address_0_based_dec": 2,
+          "address_0_based_hex": "0x0002",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kg/s",
+          "note": "Calculated mass flow using configured density",
+          "rtu_read_frame_slave1_hex": "01 04 00 02 00 02 D0 0B"
+        },
+        {
+          "parameter": "Flow Velocity",
+          "function_code": 4,
+          "address_1_based": "30005",
+          "address_0_based_dec": 4,
+          "address_0_based_hex": "0x0004",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m/s",
+          "note": "Mean fluid velocity across measuring tube",
+          "rtu_read_frame_slave1_hex": "01 04 00 04 00 02 30 0A"
+        },
+        {
+          "parameter": "Fluid Conductivity",
+          "function_code": 4,
+          "address_1_based": "30007",
+          "address_0_based_dec": 6,
+          "address_0_based_hex": "0x0006",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "µS/cm",
+          "note": "Diagnostic electrode conductivity readout",
+          "rtu_read_frame_slave1_hex": "01 04 00 06 00 02 91 CA"
+        },
+        {
+          "parameter": "Coil Temperature / Diagnostics",
+          "function_code": 4,
+          "address_1_based": "30009",
+          "address_0_based_dec": 8,
+          "address_0_based_hex": "0x0008",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "°C",
+          "note": "Internal electronics / coil check value",
+          "rtu_read_frame_slave1_hex": "01 04 00 08 00 02 F0 09"
+        },
+        {
+          "parameter": "Totalizer 1 (Forward)",
+          "function_code": 4,
+          "address_1_based": "30011",
+          "address_0_based_dec": 10,
+          "address_0_based_hex": "0x000A",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Primary positive volume counter",
+          "rtu_read_frame_slave1_hex": "01 04 00 0A 00 02 51 C9"
+        },
+        {
+          "parameter": "Totalizer 2 (Reverse)",
+          "function_code": 4,
+          "address_1_based": "30013",
+          "address_0_based_dec": 12,
+          "address_0_based_hex": "0x000C",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Reverse flow counter",
+          "rtu_read_frame_slave1_hex": "01 04 00 0C 00 02 B1 C8"
+        },
+        {
+          "parameter": "NAMUR NE107 Diagnostic Status",
+          "function_code": 4,
+          "address_1_based": "30021",
+          "address_0_based_dec": 20,
+          "address_0_based_hex": "0x0014",
+          "quantity": 2,
+          "data_type": "UInt32",
+          "byte_order": "ABCD",
+          "unit": "bitmask",
+          "note": "Failure / Function Check / Out of Spec / Maintenance",
+          "rtu_read_frame_slave1_hex": "01 04 00 14 00 02 31 CF"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Does Krohne IFC 300 use FC03 or FC04 for live flow values?",
+          "a": "Live dynamic measurements are typically exposed via FC04 (Read Input Registers), while meter configuration and totalizer reset commands use FC03/FC06/FC16."
+        },
+        {
+          "q": "Why am I getting framing errors on Krohne IFC 300 RS-485?",
+          "a": "Check parity first: Modbus RTU specification mandates 11-bit frames (8-E-1 or 8-N-2). Krohne converters often default to Even parity (8-E-1)."
+        },
+        {
+          "q": "How do I verify byte order on IFC 300 floats?",
+          "a": "Read a known non-zero value like conductivity or flow velocity, then paste the 4 raw HEX bytes into ModbusBench's IEEE-754 Float32 tool to compare ABCD vs CDAB."
+        }
+      ]
+    },
+    {
+      "slug": "endress-hauser-promag-400",
+      "name": "Endress+Hauser Promag W / P / H 400",
+      "vendor": "Endress+Hauser",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/endress-hauser-promag-400/",
+      "serial_defaults": "19200 bps, 8-E-1, RS-485 RTU (Default Address: 247 or 1)",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Endress+Hauser Proline Promag 400 / 300 / 500 electromagnetic flowmeters, including volume flow, velocity, conductivity, totalizers, and Heartbeat diagnostics.",
+      "gotchas": [
+        "Endress+Hauser Proline meters often ship with default Modbus Slave ID 247 (0xF7) instead of 1 — scan or check the local display / FieldCare before polling ID 1.",
+        "E+H documentation lists 1-based register numbers (e.g., 2007 = wire address 2006). If readings look shifted by one register, subtract 1 from the manual address.",
+        "Byte order is configurable inside the meter's Communication → Modbus → Byte Order menu (1-0-3-2 / 3-2-1-0 / 0-1-2-3)."
+      ],
+      "registers": [
+        {
+          "parameter": "Volume Flow",
+          "function_code": 3,
+          "address_1_based": "42007",
+          "address_0_based_dec": 2006,
+          "address_0_based_hex": "0x07D6",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³/h",
+          "note": "Primary volumetric flow (manual reg 2007)",
+          "rtu_read_frame_slave1_hex": "01 03 07 D6 00 02 24 87"
+        },
+        {
+          "parameter": "Mass Flow",
+          "function_code": 3,
+          "address_1_based": "42009",
+          "address_0_based_dec": 2008,
+          "address_0_based_hex": "0x07D8",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kg/h",
+          "note": "Derived mass flow (manual reg 2009)",
+          "rtu_read_frame_slave1_hex": "01 03 07 D8 00 02 45 44"
+        },
+        {
+          "parameter": "Corrected Volume Flow",
+          "function_code": 3,
+          "address_1_based": "42011",
+          "address_0_based_dec": 2010,
+          "address_0_based_hex": "0x07DA",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "Nm³/h",
+          "note": "Temperature/density compensated flow",
+          "rtu_read_frame_slave1_hex": "01 03 07 DA 00 02 E4 84"
+        },
+        {
+          "parameter": "Flow Velocity",
+          "function_code": 3,
+          "address_1_based": "42013",
+          "address_0_based_dec": 2012,
+          "address_0_based_hex": "0x07DC",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m/s",
+          "note": "Liquid velocity inside sensor tube",
+          "rtu_read_frame_slave1_hex": "01 03 07 DC 00 02 04 85"
+        },
+        {
+          "parameter": "Conductivity",
+          "function_code": 3,
+          "address_1_based": "42015",
+          "address_0_based_dec": 2014,
+          "address_0_based_hex": "0x07DE",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "µS/cm",
+          "note": "Process fluid electrical conductivity",
+          "rtu_read_frame_slave1_hex": "01 03 07 DE 00 02 A5 45"
+        },
+        {
+          "parameter": "Totalizer 1 Value",
+          "function_code": 3,
+          "address_1_based": "42610",
+          "address_0_based_dec": 2609,
+          "address_0_based_hex": "0x0A31",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Forward totalizer (manual reg 2610)",
+          "rtu_read_frame_slave1_hex": "01 03 0A 31 00 02 96 1C"
+        },
+        {
+          "parameter": "Totalizer 2 Value",
+          "function_code": 3,
+          "address_1_based": "42810",
+          "address_0_based_dec": 2809,
+          "address_0_based_hex": "0x0AF9",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Reverse / net totalizer (manual reg 2810)",
+          "rtu_read_frame_slave1_hex": "01 03 0A F9 00 02 17 E2"
+        },
+        {
+          "parameter": "Current Diagnostic Code",
+          "function_code": 3,
+          "address_1_based": "46821",
+          "address_0_based_dec": 6820,
+          "address_0_based_hex": "0x1AA4",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "code",
+          "note": "Active NAMUR / E+H diagnostic event number",
+          "rtu_read_frame_slave1_hex": "01 03 1A A4 00 01 C2 F1"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why is my Endress+Hauser Promag not responding on Slave ID 1?",
+          "a": "Factory default Modbus address on many Proline 300/400/500 transmitters is 247 (0xF7) at 19200 bps, Even parity (8-E-1)."
+        },
+        {
+          "q": "What does Byte Order '1-0-3-2' mean on Endress+Hauser?",
+          "a": "In E+H notation, 3-2-1-0 corresponds to standard big-endian ABCD, while 1-0-3-2 corresponds to word-swapped CDAB."
+        },
+        {
+          "q": "Should I read E+H Promag registers with 0-based or 1-based addressing?",
+          "a": "Modbus RTU frames on the wire are always 0-based. E+H Modbus tables publish 1-based register numbers, so subtract 1 when entering the raw start address."
+        }
+      ]
+    },
+    {
+      "slug": "rosemount-8732",
+      "name": "Emerson Rosemount 8732EM Magnetic Flowmeter",
+      "vendor": "Emerson Rosemount",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/rosemount-8732/",
+      "serial_defaults": "9600 bps, 8-N-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Emerson Rosemount 8732EM / 8712EM magnetic flowmeter transmitters with volumetric flow rate, totalizers, coil drive status, and empty-pipe diagnostics.",
+      "gotchas": [
+        "Rosemount 8732EM supports selectable floating-point byte order (Modicon vs Rosemount native); check Float32 byte order if values decode as NaN.",
+        "Process variables may be mapped to both Holding Registers (FC03) and Input Registers (FC04) depending on firmware option code M4.",
+        "Always verify engineering units configured in the transmitter (GPM vs L/min vs m³/h), as raw Float32 registers transmit in the transmitter's active display unit."
+      ],
+      "registers": [
+        {
+          "parameter": "Volumetric Flow Rate",
+          "function_code": 3,
+          "address_1_based": "40247",
+          "address_0_based_dec": 246,
+          "address_0_based_hex": "0x00F6",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "unit",
+          "note": "Primary PV in configured display units",
+          "rtu_read_frame_slave1_hex": "01 03 00 F6 00 02 24 39"
+        },
+        {
+          "parameter": "Percent of Range",
+          "function_code": 3,
+          "address_1_based": "40249",
+          "address_0_based_dec": 248,
+          "address_0_based_hex": "0x00F8",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "%",
+          "note": "Flow relative to 4–20 mA URV/LRV span",
+          "rtu_read_frame_slave1_hex": "01 03 00 F8 00 02 45 FA"
+        },
+        {
+          "parameter": "Analog Output Current",
+          "function_code": 3,
+          "address_1_based": "40251",
+          "address_0_based_dec": 250,
+          "address_0_based_hex": "0x00FA",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "mA",
+          "note": "Loop current readout (4.0–20.0 mA)",
+          "rtu_read_frame_slave1_hex": "01 03 00 FA 00 02 E4 3A"
+        },
+        {
+          "parameter": "Forward Totalizer",
+          "function_code": 3,
+          "address_1_based": "40253",
+          "address_0_based_dec": 252,
+          "address_0_based_hex": "0x00FC",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "unit",
+          "note": "Cumulative forward volume",
+          "rtu_read_frame_slave1_hex": "01 03 00 FC 00 02 04 3B"
+        },
+        {
+          "parameter": "Reverse Totalizer",
+          "function_code": 3,
+          "address_1_based": "40255",
+          "address_0_based_dec": 254,
+          "address_0_based_hex": "0x00FE",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "unit",
+          "note": "Cumulative reverse volume",
+          "rtu_read_frame_slave1_hex": "01 03 00 FE 00 02 A5 FB"
+        },
+        {
+          "parameter": "Net Totalizer",
+          "function_code": 3,
+          "address_1_based": "40257",
+          "address_0_based_dec": 256,
+          "address_0_based_hex": "0x0100",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "unit",
+          "note": "Forward minus reverse total",
+          "rtu_read_frame_slave1_hex": "01 03 01 00 00 02 C5 F7"
+        },
+        {
+          "parameter": "Flow Velocity",
+          "function_code": 3,
+          "address_1_based": "40259",
+          "address_0_based_dec": 258,
+          "address_0_based_hex": "0x0102",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "ft/s or m/s",
+          "note": "Velocity in selected length unit",
+          "rtu_read_frame_slave1_hex": "01 03 01 02 00 02 64 37"
+        },
+        {
+          "parameter": "Transmitter Status Flags",
+          "function_code": 3,
+          "address_1_based": "40261",
+          "address_0_based_dec": 260,
+          "address_0_based_hex": "0x0104",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Empty Pipe / Process Noise / Electronics Fault",
+          "rtu_read_frame_slave1_hex": "01 03 01 04 00 01 C4 37"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "How do I tell if a Rosemount 8732EM has Modbus enabled?",
+          "a": "Check the model string for the Modbus RS-485 output option and inspect the terminal block for dedicated RS-485 A/B terminals separate from the 4–20 mA HART loop."
+        },
+        {
+          "q": "What units do Rosemount 8732 Modbus floats use?",
+          "a": "The float registers report values in whatever display engineering units are programmed in the transmitter (for example US GPM or m³/h)."
+        }
+      ]
+    },
+    {
+      "slug": "yokogawa-admag-axf",
+      "name": "Yokogawa ADMAG AXF / AXG Magnetic Flowmeter",
+      "vendor": "Yokogawa",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/yokogawa-admag-axf/",
+      "serial_defaults": "19200 bps, 8-E-1, RS-485 RTU",
+      "byte_order": "ABCD",
+      "default_function_code": 4,
+      "summary": "Reference Modbus RTU register map for Yokogawa ADMAG AXF and AXG Total Insight electromagnetic flowmeters with dual-frequency excitation diagnostics, flow velocity, and adhesion check.",
+      "gotchas": [
+        "Yokogawa AXG Modbus RS-485 uses Input Registers (FC04, 3xxxx) for real-time measurements and Holding Registers (FC03, 4xxxx) for parameter setup and totalizer control.",
+        "Check the Float32 word order register setting in Yokogawa Modbus Setup (Big Endian ABCD vs Little Endian Word Swap CDAB).",
+        "Adhesion diagnostic levels (0–4) are extremely useful for slurry and wastewater pipelines to predict electrode coating before readings drift."
+      ],
+      "registers": [
+        {
+          "parameter": "Volumetric Flow Rate",
+          "function_code": 4,
+          "address_1_based": "30001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³/h",
+          "note": "Instantaneous flow in active flow unit",
+          "rtu_read_frame_slave1_hex": "01 04 00 00 00 02 71 CB"
+        },
+        {
+          "parameter": "Flow Rate (%)",
+          "function_code": 4,
+          "address_1_based": "30003",
+          "address_0_based_dec": 2,
+          "address_0_based_hex": "0x0002",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "%",
+          "note": "Percentage of span",
+          "rtu_read_frame_slave1_hex": "01 04 00 02 00 02 D0 0B"
+        },
+        {
+          "parameter": "Flow Velocity",
+          "function_code": 4,
+          "address_1_based": "30005",
+          "address_0_based_dec": 4,
+          "address_0_based_hex": "0x0004",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m/s",
+          "note": "Fluid velocity across bore",
+          "rtu_read_frame_slave1_hex": "01 04 00 04 00 02 30 0A"
+        },
+        {
+          "parameter": "Mass Flow Rate",
+          "function_code": 4,
+          "address_1_based": "30007",
+          "address_0_based_dec": 6,
+          "address_0_based_hex": "0x0006",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kg/h",
+          "note": "Calculated from fixed fluid density",
+          "rtu_read_frame_slave1_hex": "01 04 00 06 00 02 91 CA"
+        },
+        {
+          "parameter": "Forward Totalizer",
+          "function_code": 4,
+          "address_1_based": "30009",
+          "address_0_based_dec": 8,
+          "address_0_based_hex": "0x0008",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Positive cumulative volume",
+          "rtu_read_frame_slave1_hex": "01 04 00 08 00 02 F0 09"
+        },
+        {
+          "parameter": "Reverse Totalizer",
+          "function_code": 4,
+          "address_1_based": "30011",
+          "address_0_based_dec": 10,
+          "address_0_based_hex": "0x000A",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Negative cumulative volume",
+          "rtu_read_frame_slave1_hex": "01 04 00 0A 00 02 51 C9"
+        },
+        {
+          "parameter": "Adhesion Diagnostic Level",
+          "function_code": 4,
+          "address_1_based": "30015",
+          "address_0_based_dec": 14,
+          "address_0_based_hex": "0x000E",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0–4",
+          "note": "Electrode insulating coating severity",
+          "rtu_read_frame_slave1_hex": "01 04 00 0E 00 01 50 09"
+        },
+        {
+          "parameter": "Alarm Status Word",
+          "function_code": 4,
+          "address_1_based": "30016",
+          "address_0_based_dec": 15,
+          "address_0_based_hex": "0x000F",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Empty Pipe / Coil Open / Saturation",
+          "rtu_read_frame_slave1_hex": "01 04 00 0F 00 01 01 C9"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Does Yokogawa ADMAG AXG support Modbus RTU natively?",
+          "a": "Yes, ADMAG AXG models ordered with the Modbus communication option provide an isolated RS-485 Modbus RTU port alongside standard pulse/analog I/O."
+        },
+        {
+          "q": "Why does my AXG return exception 0x03 on register writes?",
+          "a": "Write-protected parameter registers require disabling software write-protect first and writing valid enum/float ranges using FC16 (Write Multiple Registers)."
+        }
+      ]
+    },
+    {
+      "slug": "siemens-sitrans-mag-6000",
+      "name": "Siemens SITRANS F M MAG 6000 / MAG 5000",
+      "vendor": "Siemens",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/siemens-sitrans-mag-6000/",
+      "serial_defaults": "19200 bps, 8-E-1, RS-485 RTU (USM II Add-on Module)",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Siemens SITRANS F M MAG 6000 with the USM II Modbus RTU RS-485 add-on module, covering volume flow, totalizers, SENSORPROM diagnostics, and error status.",
+      "gotchas": [
+        "Siemens MAG 6000 requires the plug-in USM II Modbus RTU communication module; MAG 5000 shares the mechanical housing but does not accept fieldbus add-on modules.",
+        "Siemens publishes register addresses in 4xxxx format (e.g., 43003 = 0-based address 3002). Always subtract 40001 for raw RTU frame offsets.",
+        "Totalizer 1 and Totalizer 2 are Double (Float64) or Float32 depending on register block — check whether you are reading the 2-register Float32 block or 4-register Float64 block."
+      ],
+      "registers": [
+        {
+          "parameter": "Absolute Volume Flow",
+          "function_code": 3,
+          "address_1_based": "43003",
+          "address_0_based_dec": 3002,
+          "address_0_based_hex": "0x0BBA",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³/s",
+          "note": "Primary volumetric flow (43003)",
+          "rtu_read_frame_slave1_hex": "01 03 0B BA 00 02 E7 CA"
+        },
+        {
+          "parameter": "Relative Flow (%)",
+          "function_code": 3,
+          "address_1_based": "43005",
+          "address_0_based_dec": 3004,
+          "address_0_based_hex": "0x0BBC",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "%",
+          "note": "Flow percentage of Qmax (43005)",
+          "rtu_read_frame_slave1_hex": "01 03 0B BC 00 02 07 CB"
+        },
+        {
+          "parameter": "Mass Flow",
+          "function_code": 3,
+          "address_1_based": "43007",
+          "address_0_based_dec": 3006,
+          "address_0_based_hex": "0x0BBE",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kg/s",
+          "note": "Calculated mass flow (43007)",
+          "rtu_read_frame_slave1_hex": "01 03 0B BE 00 02 A6 0B"
+        },
+        {
+          "parameter": "Totalizer 1 (Float32)",
+          "function_code": 3,
+          "address_1_based": "43015",
+          "address_0_based_dec": 3014,
+          "address_0_based_hex": "0x0BC6",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Forward totalizer (43015)",
+          "rtu_read_frame_slave1_hex": "01 03 0B C6 00 02 26 12"
+        },
+        {
+          "parameter": "Totalizer 2 (Float32)",
+          "function_code": 3,
+          "address_1_based": "43017",
+          "address_0_based_dec": 3016,
+          "address_0_based_hex": "0x0BC8",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Reverse/net totalizer (43017)",
+          "rtu_read_frame_slave1_hex": "01 03 0B C8 00 02 47 D1"
+        },
+        {
+          "parameter": "Error Status Word",
+          "function_code": 3,
+          "address_1_based": "43021",
+          "address_0_based_dec": 3020,
+          "address_0_based_hex": "0x0BCC",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Empty Pipe / Excitation / SENSORPROM fault",
+          "rtu_read_frame_slave1_hex": "01 03 0B CC 00 01 46 11"
+        },
+        {
+          "parameter": "Batch Counter",
+          "function_code": 3,
+          "address_1_based": "43023",
+          "address_0_based_dec": 3022,
+          "address_0_based_hex": "0x0BCE",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Active batch progress",
+          "rtu_read_frame_slave1_hex": "01 03 0B CE 00 02 A7 D0"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why are Siemens MAG 6000 flow readings in m³/s instead of m³/h?",
+          "a": "SI base units (m³/s and m³) are default in Siemens USM II Modbus registers; multiply m³/s by 3600 in your PLC or HMI to display m³/h."
+        },
+        {
+          "q": "Can MAG 5000 use the Modbus RTU module?",
+          "a": "No — only the MAG 6000 transmitter supports the plug-in USM II Modbus RTU / PROFIBUS / HART add-on modules."
+        }
+      ]
+    },
+    {
+      "slug": "abb-processmaster-fep630",
+      "name": "ABB ProcessMaster FEP630 / HygienicMaster FEH630",
+      "vendor": "ABB",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/abb-processmaster-fep630/",
+      "serial_defaults": "9600 or 19200 bps, 8-E-1, RS-485 RTU",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for ABB ProcessMaster FEP630 and WaterMaster electromagnetic flowmeters covering volume flow, velocity, conductivity, totalizers, and verification diagnostics.",
+      "gotchas": [
+        "ABB FEP630 Modbus tables separate Floating-Point process variables (FC03/FC04) from Coil control commands (FC05) such as Totalizer Reset.",
+        "If polling multiple non-contiguous registers in one request, ABB transmitters will return Exception 0x02; poll contiguous blocks only.",
+        "Check RS-485 termination dip switches on the communication option card when installing at the end of a daisy chain."
+      ],
+      "registers": [
+        {
+          "parameter": "Volume Flow Rate",
+          "function_code": 3,
+          "address_1_based": "45001",
+          "address_0_based_dec": 5000,
+          "address_0_based_hex": "0x1388",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³/h",
+          "note": "Primary volumetric flow",
+          "rtu_read_frame_slave1_hex": "01 03 13 88 00 02 40 A5"
+        },
+        {
+          "parameter": "Mass Flow Rate",
+          "function_code": 3,
+          "address_1_based": "45003",
+          "address_0_based_dec": 5002,
+          "address_0_based_hex": "0x138A",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kg/h",
+          "note": "Derived mass flow",
+          "rtu_read_frame_slave1_hex": "01 03 13 8A 00 02 E1 65"
+        },
+        {
+          "parameter": "Flow Velocity",
+          "function_code": 3,
+          "address_1_based": "45005",
+          "address_0_based_dec": 5004,
+          "address_0_based_hex": "0x138C",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m/s",
+          "note": "Fluid velocity",
+          "rtu_read_frame_slave1_hex": "01 03 13 8C 00 02 01 64"
+        },
+        {
+          "parameter": "Fluid Conductivity",
+          "function_code": 3,
+          "address_1_based": "45007",
+          "address_0_based_dec": 5006,
+          "address_0_based_hex": "0x138E",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "µS/cm",
+          "note": "Electrode conductivity measurement",
+          "rtu_read_frame_slave1_hex": "01 03 13 8E 00 02 A0 A4"
+        },
+        {
+          "parameter": "Forward Totalizer",
+          "function_code": 3,
+          "address_1_based": "45011",
+          "address_0_based_dec": 5010,
+          "address_0_based_hex": "0x1392",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Positive cumulative volume",
+          "rtu_read_frame_slave1_hex": "01 03 13 92 00 02 61 62"
+        },
+        {
+          "parameter": "Reverse Totalizer",
+          "function_code": 3,
+          "address_1_based": "45013",
+          "address_0_based_dec": 5012,
+          "address_0_based_hex": "0x1394",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Reverse cumulative volume",
+          "rtu_read_frame_slave1_hex": "01 03 13 94 00 02 81 63"
+        },
+        {
+          "parameter": "NAMUR Diagnostic Group",
+          "function_code": 3,
+          "address_1_based": "45021",
+          "address_0_based_dec": 5020,
+          "address_0_based_hex": "0x139C",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Device health status",
+          "rtu_read_frame_slave1_hex": "01 03 13 9C 00 01 40 A0"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "How do I reset totalizers over Modbus on ABB ProcessMaster?",
+          "a": "Totalizer resets are usually triggered via dedicated Modbus Coils (FC05) or a command holding register rather than writing 0 directly to the read-only totalizer float."
+        },
+        {
+          "q": "What causes intermittent CRC errors on ABB RS-485 loops?",
+          "a": "Missing common signal ground (GND/COM) between the USB-RS485 adapter and the transmitter or missing 120Ω termination on runs longer than 100 m."
+        }
+      ]
+    },
+    {
+      "slug": "emerson-micro-motion-5700",
+      "name": "Emerson Micro Motion 5700 / 2700 Coriolis Meter",
+      "vendor": "Emerson Micro Motion",
+      "category": "Flowmeter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/emerson-micro-motion-5700/",
+      "serial_defaults": "9600 bps, 8-O-1 or 8-N-1, RS-485 RTU",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Emerson Micro Motion 5700 and 2700 Coriolis mass flow transmitters covering mass flow, density, temperature, volume flow, drive gain, and mass totalizers.",
+      "gotchas": [
+        "Micro Motion transmitters famously support both 40247-range (ABCD big-endian) and alternate word-swapped register mirrors — verify which register map block your PLC uses.",
+        "Drive Gain (%) is the #1 diagnostic register on a Coriolis meter: sudden spikes above 50–80% indicate two-phase gas entrainment or slugging.",
+        "Micro Motion factory RS-485 default on legacy 2700 units is often 9600-8-O-1 (Odd parity) or 9600-8-N-1; always check Service Port / ProLink settings."
+      ],
+      "registers": [
+        {
+          "parameter": "Mass Flow Rate",
+          "function_code": 3,
+          "address_1_based": "40247",
+          "address_0_based_dec": 246,
+          "address_0_based_hex": "0x00F6",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kg/h",
+          "note": "Primary Coriolis mass flow (40247)",
+          "rtu_read_frame_slave1_hex": "01 03 00 F6 00 02 24 39"
+        },
+        {
+          "parameter": "Density",
+          "function_code": 3,
+          "address_1_based": "40249",
+          "address_0_based_dec": 248,
+          "address_0_based_hex": "0x00F8",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "g/cm³",
+          "note": "Live process fluid density (40249)",
+          "rtu_read_frame_slave1_hex": "01 03 00 F8 00 02 45 FA"
+        },
+        {
+          "parameter": "Process Temperature",
+          "function_code": 3,
+          "address_1_based": "40251",
+          "address_0_based_dec": 250,
+          "address_0_based_hex": "0x00FA",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "°C",
+          "note": "RTD tube temperature (40251)",
+          "rtu_read_frame_slave1_hex": "01 03 00 FA 00 02 E4 3A"
+        },
+        {
+          "parameter": "Volume Flow Rate",
+          "function_code": 3,
+          "address_1_based": "40253",
+          "address_0_based_dec": 252,
+          "address_0_based_hex": "0x00FC",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³/h",
+          "note": "Mass flow divided by live density (40253)",
+          "rtu_read_frame_slave1_hex": "01 03 00 FC 00 02 04 3B"
+        },
+        {
+          "parameter": "Mass Totalizer",
+          "function_code": 3,
+          "address_1_based": "40259",
+          "address_0_based_dec": 258,
+          "address_0_based_hex": "0x0102",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kg",
+          "note": "Cumulative mass total (40259)",
+          "rtu_read_frame_slave1_hex": "01 03 01 02 00 02 64 37"
+        },
+        {
+          "parameter": "Volume Totalizer",
+          "function_code": 3,
+          "address_1_based": "40261",
+          "address_0_based_dec": 260,
+          "address_0_based_hex": "0x0104",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "m³",
+          "note": "Cumulative volume total (40261)",
+          "rtu_read_frame_slave1_hex": "01 03 01 04 00 02 84 36"
+        },
+        {
+          "parameter": "Drive Gain",
+          "function_code": 3,
+          "address_1_based": "40269",
+          "address_0_based_dec": 268,
+          "address_0_based_hex": "0x010C",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "%",
+          "note": "Tube excitation power — detects gas bubbles",
+          "rtu_read_frame_slave1_hex": "01 03 01 0C 00 02 05 F4"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why is Micro Motion register 247 accessed as 246 in Modbus RTU frames?",
+          "a": "Micro Motion manuals use 1-based Modicon numbering (40247). Subtract 40001 to obtain the 0-based protocol wire offset 246 (0x00F6)."
+        },
+        {
+          "q": "What does high Drive Gain on a Coriolis meter indicate?",
+          "a": "Drive gain rises sharply when entrained gas, cavitation, or tube fouling dampens tube oscillation. Monitoring register 268 catches air-in-line issues early."
+        }
+      ]
+    },
+    {
+      "slug": "abb-acs580",
+      "name": "ABB ACS580 / ACS880 General Purpose VFD",
+      "vendor": "ABB",
+      "category": "VFD / Drive",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/abb-acs580/",
+      "serial_defaults": "9600 bps, 8-N-1, Embedded RS-485 EFB (Modbus RTU)",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference Embedded Fieldbus (EFB) Modbus RTU register map for ABB ACS580 drives using ABB Drives Profile (Control Word, Reference 1, Status Word, Output Frequency, Motor Current, Torque, DC Bus Voltage).",
+      "gotchas": [
+        "To control the ACS580 over Modbus RTU, set parameter 58.01 = Modbus RTU and switch Start/Stop & Reference selection (20.01 / 28.11) to EFB.",
+        "ABB Drives Profile requires a state-machine transition on Control Word 40001 (0x047E Ready → 0x047F Run); writing 0x047F cold without 0x047E first is ignored.",
+        "Speed Reference 1 (40002) is scaled 0–20000 = 0%–100% of maximum frequency (parameter 30.14)."
+      ],
+      "registers": [
+        {
+          "parameter": "Control Word (CW)",
+          "function_code": 3,
+          "address_1_based": "40001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "0x047E=Ready, 0x047F=Start, 0x0476=Coast Stop (40001)",
+          "rtu_read_frame_slave1_hex": "01 03 00 00 00 01 84 0A"
+        },
+        {
+          "parameter": "Reference 1 (Speed/Freq)",
+          "function_code": 3,
+          "address_1_based": "40002",
+          "address_0_based_dec": 1,
+          "address_0_based_hex": "0x0001",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0..20000",
+          "note": "20000 = 100% max speed/freq (40002)",
+          "rtu_read_frame_slave1_hex": "01 03 00 01 00 01 D5 CA"
+        },
+        {
+          "parameter": "Status Word (SW)",
+          "function_code": 3,
+          "address_1_based": "40004",
+          "address_0_based_dec": 3,
+          "address_0_based_hex": "0x0003",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Bit0: Ready, Bit2: Running, Bit3: Fault (40004)",
+          "rtu_read_frame_slave1_hex": "01 03 00 03 00 01 74 0A"
+        },
+        {
+          "parameter": "Actual Value 1 (Speed/Freq)",
+          "function_code": 3,
+          "address_1_based": "40005",
+          "address_0_based_dec": 4,
+          "address_0_based_hex": "0x0004",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0..20000",
+          "note": "Actual scaled motor speed/freq (40005)",
+          "rtu_read_frame_slave1_hex": "01 03 00 04 00 01 C5 CB"
+        },
+        {
+          "parameter": "Output Frequency (01.06)",
+          "function_code": 3,
+          "address_1_based": "40106",
+          "address_0_based_dec": 105,
+          "address_0_based_hex": "0x0069",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Raw value ÷ 100 = Hz (40106)",
+          "rtu_read_frame_slave1_hex": "01 03 00 69 00 01 54 16"
+        },
+        {
+          "parameter": "Motor Current (01.07)",
+          "function_code": 3,
+          "address_1_based": "40107",
+          "address_0_based_dec": 106,
+          "address_0_based_hex": "0x006A",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 A",
+          "note": "Raw value ÷ 100 = Amps (40107)",
+          "rtu_read_frame_slave1_hex": "01 03 00 6A 00 01 A4 16"
+        },
+        {
+          "parameter": "Motor Torque (01.10)",
+          "function_code": 3,
+          "address_1_based": "40110",
+          "address_0_based_dec": 109,
+          "address_0_based_hex": "0x006D",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 %",
+          "note": "Raw value ÷ 10 = % nominal torque (40110)",
+          "rtu_read_frame_slave1_hex": "01 03 00 6D 00 01 15 D7"
+        },
+        {
+          "parameter": "DC Bus Voltage (01.11)",
+          "function_code": 3,
+          "address_1_based": "40111",
+          "address_0_based_dec": 110,
+          "address_0_based_hex": "0x006E",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 V",
+          "note": "DC link voltage (40111)",
+          "rtu_read_frame_slave1_hex": "01 03 00 6E 00 01 E5 D7"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why won't my ABB ACS580 start when I write 0x047F to 40001?",
+          "a": "ABB Drives Profile enforces a startup handshake: first write 0x047E (Ready to Switch On), wait for Status Word Bit 0/1, then write 0x047F (Run). Also ensure the drive is in Remote mode, not Local."
+        },
+        {
+          "q": "What does scaling 0–20000 mean on ACS580?",
+          "a": "For ABB Drives Profile, 20000 represents 100.0% of the configured max frequency (or speed), and -20000 represents -100.0% reverse."
+        }
+      ]
+    },
+    {
+      "slug": "siemens-sinamics-g120",
+      "name": "Siemens SINAMICS G120 (CU240E-2 / CU250S-2)",
+      "vendor": "Siemens",
+      "category": "VFD / Drive",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/siemens-sinamics-g120/",
+      "serial_defaults": "19200 bps, 8-E-1, RS-485 RTU (USS / Modbus Port)",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Siemens SINAMICS G120 / G120C inverters covering STW1 Control Word, HSW Frequency Setpoint, ZSW1 Status Word, Actual Frequency, Current, and Fault Code.",
+      "gotchas": [
+        "Enable Modbus RTU on SINAMICS G120 by setting p2030 = 2 (Modbus RTU) and selecting Macro 21 (Modbus control).",
+        "Frequency Setpoint 40101 uses 0x4000 (16384 decimal) = 100% of reference frequency p2000 (usually 50 Hz or 60 Hz).",
+        "Like ABB, SINAMICS STW1 requires a rising edge on Bit 0 (0x047E → 0x047F) to start the motor safely."
+      ],
+      "registers": [
+        {
+          "parameter": "STW1 Control Word",
+          "function_code": 3,
+          "address_1_based": "40100",
+          "address_0_based_dec": 99,
+          "address_0_based_hex": "0x0063",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "0x047E=Ready, 0x047F=Run, 0x04FE=Fault Ack (40100)",
+          "rtu_read_frame_slave1_hex": "01 03 00 63 00 01 74 14"
+        },
+        {
+          "parameter": "HSW Frequency Setpoint",
+          "function_code": 3,
+          "address_1_based": "40101",
+          "address_0_based_dec": 100,
+          "address_0_based_hex": "0x0064",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0..16384",
+          "note": "16384 (0x4000) = 100% p2000 ref freq (40101)",
+          "rtu_read_frame_slave1_hex": "01 03 00 64 00 01 C5 D5"
+        },
+        {
+          "parameter": "ZSW1 Status Word",
+          "function_code": 3,
+          "address_1_based": "40110",
+          "address_0_based_dec": 109,
+          "address_0_based_hex": "0x006D",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Bit2: Running, Bit3: Fault Active (40110)",
+          "rtu_read_frame_slave1_hex": "01 03 00 6D 00 01 15 D7"
+        },
+        {
+          "parameter": "HIW Actual Frequency",
+          "function_code": 3,
+          "address_1_based": "40111",
+          "address_0_based_dec": 110,
+          "address_0_based_hex": "0x006E",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0..16384",
+          "note": "Actual speed scaled to p2000 (40111)",
+          "rtu_read_frame_slave1_hex": "01 03 00 6E 00 01 E5 D7"
+        },
+        {
+          "parameter": "Output Frequency",
+          "function_code": 3,
+          "address_1_based": "40341",
+          "address_0_based_dec": 340,
+          "address_0_based_hex": "0x0154",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Actual Hz × 100 (40341)",
+          "rtu_read_frame_slave1_hex": "01 03 01 54 00 01 C4 26"
+        },
+        {
+          "parameter": "Motor Current",
+          "function_code": 3,
+          "address_1_based": "40342",
+          "address_0_based_dec": 341,
+          "address_0_based_hex": "0x0155",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 A",
+          "note": "Actual Amps × 100 (40342)",
+          "rtu_read_frame_slave1_hex": "01 03 01 55 00 01 95 E6"
+        },
+        {
+          "parameter": "DC Link Voltage",
+          "function_code": 3,
+          "address_1_based": "40345",
+          "address_0_based_dec": 344,
+          "address_0_based_hex": "0x0158",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "1 V",
+          "note": "DC bus voltage (40345)",
+          "rtu_read_frame_slave1_hex": "01 03 01 58 00 01 04 25"
+        },
+        {
+          "parameter": "Active Fault Number",
+          "function_code": 3,
+          "address_1_based": "40400",
+          "address_0_based_dec": 399,
+          "address_0_based_hex": "0x018F",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "code",
+          "note": "Current SINAMICS F-code (40400)",
+          "rtu_read_frame_slave1_hex": "01 03 01 8F 00 01 B4 1D"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "How do I convert Hz to the SINAMICS G120 Modbus setpoint?",
+          "a": "If p2000 = 50.0 Hz, Setpoint = round((TargetHz / 50.0) × 16384). For example, 25 Hz = 8192 (0x2000)."
+        },
+        {
+          "q": "Why does G120 trip on F01910 (Fieldbus Setpoint Timeout)?",
+          "a": "If the Modbus master stops polling for longer than p2040 (default ~100–2000 ms), G120 trips safely. Keep a steady poll interval or adjust p2040."
+        }
+      ]
+    },
+    {
+      "slug": "yaskawa-ga500",
+      "name": "Yaskawa GA500 / V1000 / A1000 AC Drive",
+      "vendor": "Yaskawa",
+      "category": "VFD / Drive",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/yaskawa-ga500/",
+      "serial_defaults": "9600 bps, 8-N-1, RS-485 MEMOBUS/Modbus RTU",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference MEMOBUS / Modbus RTU register map for Yaskawa GA500, V1000, and A1000 VFDs including Run Command (0x0001), Frequency Reference (0x0002), Drive Status (0x0020), Output Freq, Current, and DC Bus.",
+      "gotchas": [
+        "Yaskawa calls Modbus RTU 'MEMOBUS' and publishes addresses in hexadecimal (e.g. 0x0001 = Run Command, 0x0024 = Output Frequency). Enter the exact 0-based hex/dec offset directly.",
+        "Set b1-01 = 2 (Freq Ref via MEMOBUS) and b1-02 = 2 (Run Cmd via MEMOBUS), then cycle power or trigger Enter command after H5 communication changes.",
+        "When writing parameter registers (non-volatile EEPROM), avoid continuous cyclical writes — write only to RAM command registers 0x0001 and 0x0002 during normal operation."
+      ],
+      "registers": [
+        {
+          "parameter": "Operation Command",
+          "function_code": 3,
+          "address_1_based": "40002",
+          "address_0_based_dec": 1,
+          "address_0_based_hex": "0x0001",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Bit0: Fwd Run, Bit1: Rev Run, Bit3: Fault Reset",
+          "rtu_read_frame_slave1_hex": "01 03 00 01 00 01 D5 CA"
+        },
+        {
+          "parameter": "Frequency Reference",
+          "function_code": 3,
+          "address_1_based": "40003",
+          "address_0_based_dec": 2,
+          "address_0_based_hex": "0x0002",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "5000 = 50.00 Hz (depends on o1-03)",
+          "rtu_read_frame_slave1_hex": "01 03 00 02 00 01 25 CA"
+        },
+        {
+          "parameter": "Drive Status 1",
+          "function_code": 3,
+          "address_1_based": "40033",
+          "address_0_based_dec": 32,
+          "address_0_based_hex": "0x0020",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Bit0: Running, Bit1: Zero Speed, Bit2: Rev, Bit3: Fault Reset",
+          "rtu_read_frame_slave1_hex": "01 03 00 20 00 01 85 C0"
+        },
+        {
+          "parameter": "Frequency Reference Monitor",
+          "function_code": 3,
+          "address_1_based": "40036",
+          "address_0_based_dec": 35,
+          "address_0_based_hex": "0x0023",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Active frequency reference",
+          "rtu_read_frame_slave1_hex": "01 03 00 23 00 01 75 C0"
+        },
+        {
+          "parameter": "Output Frequency",
+          "function_code": 3,
+          "address_1_based": "40037",
+          "address_0_based_dec": 36,
+          "address_0_based_hex": "0x0024",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Actual motor frequency × 100",
+          "rtu_read_frame_slave1_hex": "01 03 00 24 00 01 C4 01"
+        },
+        {
+          "parameter": "Output Current",
+          "function_code": 3,
+          "address_1_based": "40039",
+          "address_0_based_dec": 38,
+          "address_0_based_hex": "0x0026",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 A",
+          "note": "Actual motor current (scaling varies by frame size)",
+          "rtu_read_frame_slave1_hex": "01 03 00 26 00 01 65 C1"
+        },
+        {
+          "parameter": "Output Voltage",
+          "function_code": 3,
+          "address_1_based": "40040",
+          "address_0_based_dec": 39,
+          "address_0_based_hex": "0x0027",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 V",
+          "note": "Motor output voltage",
+          "rtu_read_frame_slave1_hex": "01 03 00 27 00 01 34 01"
+        },
+        {
+          "parameter": "DC Bus Voltage",
+          "function_code": 3,
+          "address_1_based": "40050",
+          "address_0_based_dec": 49,
+          "address_0_based_hex": "0x0031",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "1 V",
+          "note": "Main circuit DC bus voltage",
+          "rtu_read_frame_slave1_hex": "01 03 00 31 00 01 D5 C5"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why didn't my Yaskawa GA500/V1000 respond after changing H5-01/H5-02?",
+          "a": "Communication parameter changes (slave address H5-01, baud rate H5-02, parity H5-03) require a full power cycle of the drive to take effect."
+        },
+        {
+          "q": "What value starts a Yaskawa drive forward at 30.00 Hz?",
+          "a": "Write 3000 (0x0BB8) to register 0x0002, then write 0x0001 to register 0x0001 (or write both in one FC16 frame)."
+        }
+      ]
+    },
+    {
+      "slug": "danfoss-vlt-fc302",
+      "name": "Danfoss VLT AutomationDrive FC 302 / FC 102",
+      "vendor": "Danfoss",
+      "category": "VFD / Drive",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/danfoss-vlt-fc302/",
+      "serial_defaults": "9600 bps, 8-E-1, Built-in RS-485 FC Port",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Danfoss VLT FC 302 and HVAC FC 102 drives covering FC Profile Control Word (2810), Bus Reference (2811), Status Word (2910), Motor Frequency, Current, and Power.",
+      "gotchas": [
+        "Danfoss parameter-to-Modbus formula: Parameter group X-YY maps to register `(X * 100 + YY) * 10 - 1` (0-based), e.g., Parameter 16-13 (Frequency) = 16129 (0-based) / 416130 (1-based).",
+        "Control Word is at 0-based address 2809 (Modicon 42810 / Coil 0–15) and Bus Reference at 2810 (Modicon 42811, where 0x4000 = 100%).",
+        "Make sure Terminal 27 (Coast Inverse) is jumpered to +24V (Terminal 12) or set Parameter 5-12 = No Operation, otherwise the drive ignores Modbus Start."
+      ],
+      "registers": [
+        {
+          "parameter": "Control Word (FC Profile)",
+          "function_code": 3,
+          "address_1_based": "42810",
+          "address_0_based_dec": 2809,
+          "address_0_based_hex": "0x0AF9",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "0x047C=Start, 0x043C=Stop (Modicon 42810)",
+          "rtu_read_frame_slave1_hex": "01 03 0A F9 00 01 57 E3"
+        },
+        {
+          "parameter": "Bus Reference",
+          "function_code": 3,
+          "address_1_based": "42811",
+          "address_0_based_dec": 2810,
+          "address_0_based_hex": "0x0AFA",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0..16384",
+          "note": "16384 (0x4000) = 100% ref (Modicon 42811)",
+          "rtu_read_frame_slave1_hex": "01 03 0A FA 00 01 A7 E3"
+        },
+        {
+          "parameter": "Status Word",
+          "function_code": 3,
+          "address_1_based": "42910",
+          "address_0_based_dec": 2909,
+          "address_0_based_hex": "0x0B5D",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Bit3: Trip, Bit11: Running (Modicon 42910)",
+          "rtu_read_frame_slave1_hex": "01 03 0B 5D 00 01 17 FC"
+        },
+        {
+          "parameter": "Main Actual Value (MAV)",
+          "function_code": 3,
+          "address_1_based": "42911",
+          "address_0_based_dec": 2910,
+          "address_0_based_hex": "0x0B5E",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0..16384",
+          "note": "Actual speed scaled to 16384 (Modicon 42911)",
+          "rtu_read_frame_slave1_hex": "01 03 0B 5E 00 01 E7 FC"
+        },
+        {
+          "parameter": "Motor Frequency (16-13)",
+          "function_code": 3,
+          "address_1_based": "56130",
+          "address_0_based_dec": 16129,
+          "address_0_based_hex": "0x3F01",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 Hz",
+          "note": "Raw ÷ 10 = Hz",
+          "rtu_read_frame_slave1_hex": "01 03 3F 01 00 01 D9 DE"
+        },
+        {
+          "parameter": "Motor Current (16-14)",
+          "function_code": 3,
+          "address_1_based": "56140",
+          "address_0_based_dec": 16139,
+          "address_0_based_hex": "0x3F0B",
+          "quantity": 2,
+          "data_type": "UInt32",
+          "byte_order": "ABCD",
+          "unit": "0.01 A",
+          "note": "32-bit Amps × 100",
+          "rtu_read_frame_slave1_hex": "01 03 3F 0B 00 02 B9 DD"
+        },
+        {
+          "parameter": "Power [kW] (16-10)",
+          "function_code": 3,
+          "address_1_based": "56100",
+          "address_0_based_dec": 16099,
+          "address_0_based_hex": "0x3EE3",
+          "quantity": 2,
+          "data_type": "Int32",
+          "byte_order": "ABCD",
+          "unit": "0.01 kW",
+          "note": "32-bit motor shaft power",
+          "rtu_read_frame_slave1_hex": "01 03 3E E3 00 02 38 15"
+        },
+        {
+          "parameter": "DC Link Voltage (16-30)",
+          "function_code": 3,
+          "address_1_based": "56300",
+          "address_0_based_dec": 16299,
+          "address_0_based_hex": "0x3FAB",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "1 V",
+          "note": "DC bus voltage",
+          "rtu_read_frame_slave1_hex": "01 03 3F AB 00 01 F9 FE"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why does Danfoss FC 302 ignore 0x047C start commands?",
+          "a": "Check Digital Input Terminal 27 (Coast Inverse) and Parameter 8-50 (Coasting Select). If Terminal 27 is open and 8-50 includes Digital Input, the drive stays coasted."
+        },
+        {
+          "q": "How do I calculate any Danfoss VLT parameter's Modbus register?",
+          "a": "Multiply the parameter number (without the dash) by 10 to get the 1-based address, then subtract 1 for the 0-based RTU wire address."
+        }
+      ]
+    },
+    {
+      "slug": "delta-vfd-m",
+      "name": "Delta VFD-M / VFD-EL / MS300 AC Drive",
+      "vendor": "Delta Electronics",
+      "category": "VFD / Drive",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/delta-vfd-m/",
+      "serial_defaults": "9600 bps, 8-N-2 (or 7-N-2 ASCII), RS-485 RJ11/RJ45",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Delta VFD-M, VFD-EL, and MS300 inverters covering 0x2000 Command Word, 0x2001 Frequency Setpoint, 0x2101 Status, Output Frequency, Current, and DC Bus Voltage.",
+      "gotchas": [
+        "Delta VFD-M ships with Modbus ASCII by default on older firmware! Set Pr.92 (or 09-04 on MS300) to RTU mode (e.g., 8-N-2 or 8-E-1) before polling with an RTU master.",
+        "Command registers live at hex 0x2000 (dec 8192) and monitor status registers start at hex 0x2100 (dec 8448).",
+        "Write 0x0012 (Fwd Run) or 0x0022 (Rev Run) and 0x0001 (Stop) to 0x2000 — different from simple 1/0 bits."
+      ],
+      "registers": [
+        {
+          "parameter": "Command Word",
+          "function_code": 3,
+          "address_1_based": "48193",
+          "address_0_based_dec": 8192,
+          "address_0_based_hex": "0x2000",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "0x0001=Stop, 0x0012=Fwd Run, 0x0022=Rev Run",
+          "rtu_read_frame_slave1_hex": "01 03 20 00 00 01 8F CA"
+        },
+        {
+          "parameter": "Frequency Command",
+          "function_code": 3,
+          "address_1_based": "48194",
+          "address_0_based_dec": 8193,
+          "address_0_based_hex": "0x2001",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "5000 = 50.00 Hz",
+          "rtu_read_frame_slave1_hex": "01 03 20 01 00 01 DE 0A"
+        },
+        {
+          "parameter": "Error Code",
+          "function_code": 3,
+          "address_1_based": "48449",
+          "address_0_based_dec": 8448,
+          "address_0_based_hex": "0x2100",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "code",
+          "note": "Active fault code (0 = No Fault)",
+          "rtu_read_frame_slave1_hex": "01 03 21 00 00 01 8E 36"
+        },
+        {
+          "parameter": "Drive Status",
+          "function_code": 3,
+          "address_1_based": "48450",
+          "address_0_based_dec": 8449,
+          "address_0_based_hex": "0x2101",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Bits 0–1: Run status, Bits 3–4: Direction",
+          "rtu_read_frame_slave1_hex": "01 03 21 01 00 01 DF F6"
+        },
+        {
+          "parameter": "Frequency Command Monitor (F)",
+          "function_code": 3,
+          "address_1_based": "48451",
+          "address_0_based_dec": 8450,
+          "address_0_based_hex": "0x2102",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Target frequency × 100",
+          "rtu_read_frame_slave1_hex": "01 03 21 02 00 01 2F F6"
+        },
+        {
+          "parameter": "Output Frequency (H)",
+          "function_code": 3,
+          "address_1_based": "48452",
+          "address_0_based_dec": 8451,
+          "address_0_based_hex": "0x2103",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Actual frequency × 100",
+          "rtu_read_frame_slave1_hex": "01 03 21 03 00 01 7E 36"
+        },
+        {
+          "parameter": "Output Current (A)",
+          "function_code": 3,
+          "address_1_based": "48453",
+          "address_0_based_dec": 8452,
+          "address_0_based_hex": "0x2104",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 A",
+          "note": "Actual motor current × 10",
+          "rtu_read_frame_slave1_hex": "01 03 21 04 00 01 CF F7"
+        },
+        {
+          "parameter": "DC Bus Voltage (u)",
+          "function_code": 3,
+          "address_1_based": "48454",
+          "address_0_based_dec": 8453,
+          "address_0_based_hex": "0x2105",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 V",
+          "note": "DC link voltage × 10",
+          "rtu_read_frame_slave1_hex": "01 03 21 05 00 01 9E 37"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why do I get no response from a brand-new Delta VFD-M?",
+          "a": "Delta VFD-M defaults to Modbus ASCII (7-N-2) in Pr.92. Change Pr.92 to 3 (8-N-2 RTU) or 4 (8-E-1 RTU) to communicate via Modbus RTU."
+        },
+        {
+          "q": "What registers monitor live frequency and current on Delta VFD?",
+          "a": "Poll 4 contiguous registers starting at 0x2102 (decimal 8450) with FC03 to read F, H, A, and DC Bus in a single frame."
+        }
+      ]
+    },
+    {
+      "slug": "mitsubishi-fr-d700",
+      "name": "Mitsubishi Electric FR-D700 / FR-E700 Inverter",
+      "vendor": "Mitsubishi Electric",
+      "category": "VFD / Drive",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/mitsubishi-fr-d700/",
+      "serial_defaults": "19200 bps, 8-E-1, PU RJ45 RS-485 Port",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Mitsubishi FR-D700 / FR-E700 / FR-A800 VFDs including Inverter Control (40009), Running Frequency Setpoint (40014), Status (40009), Output Frequency (40201), and Current (40202).",
+      "gotchas": [
+        "Mitsubishi FR-D700 defaults to its proprietary Mitsubishi Protocol on the PU port. You MUST set Pr.549 = 1 (Modbus RTU) and cycle power to enable Modbus.",
+        "Set Pr.79 = 2 (External/Network) and Pr.340 = 1 or 10 for Network Operation Mode so Modbus Run commands are accepted.",
+        "FR-D700 RJ45 pinout is 4-wire RS-485 (SDA/SDB/RDA/RDB); jumper SDA-RDA and SDB-RDB together for standard 2-wire USB-RS485 adapters."
+      ],
+      "registers": [
+        {
+          "parameter": "Inverter Status / Control (40009)",
+          "function_code": 3,
+          "address_1_based": "40009",
+          "address_0_based_dec": 8,
+          "address_0_based_hex": "0x0008",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Write: Bit1=Fwd, Bit2=Rev; Read: Bit0=Run, Bit7=Alarm",
+          "rtu_read_frame_slave1_hex": "01 03 00 08 00 01 05 C8"
+        },
+        {
+          "parameter": "Running Frequency Setpoint (RAM) (40014)",
+          "function_code": 3,
+          "address_1_based": "40014",
+          "address_0_based_dec": 13,
+          "address_0_based_hex": "0x000D",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "5000 = 50.00 Hz (RAM, safe for frequent writes)",
+          "rtu_read_frame_slave1_hex": "01 03 00 0D 00 01 15 C9"
+        },
+        {
+          "parameter": "Running Frequency Setpoint (EEPROM) (40015)",
+          "function_code": 3,
+          "address_1_based": "40015",
+          "address_0_based_dec": 14,
+          "address_0_based_hex": "0x000E",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Avoid cyclic writes to EEPROM",
+          "rtu_read_frame_slave1_hex": "01 03 00 0E 00 01 E5 C9"
+        },
+        {
+          "parameter": "Output Frequency (40201)",
+          "function_code": 3,
+          "address_1_based": "40201",
+          "address_0_based_dec": 200,
+          "address_0_based_hex": "0x00C8",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "Actual output frequency × 100",
+          "rtu_read_frame_slave1_hex": "01 03 00 C8 00 01 05 F4"
+        },
+        {
+          "parameter": "Output Current (40202)",
+          "function_code": 3,
+          "address_1_based": "40202",
+          "address_0_based_dec": 201,
+          "address_0_based_hex": "0x00C9",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 A",
+          "note": "Actual output current × 100",
+          "rtu_read_frame_slave1_hex": "01 03 00 C9 00 01 54 34"
+        },
+        {
+          "parameter": "Output Voltage (40203)",
+          "function_code": 3,
+          "address_1_based": "40203",
+          "address_0_based_dec": 202,
+          "address_0_based_hex": "0x00CA",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 V",
+          "note": "Actual output voltage × 10",
+          "rtu_read_frame_slave1_hex": "01 03 00 CA 00 01 A4 34"
+        },
+        {
+          "parameter": "Latest Fault Code (40501)",
+          "function_code": 3,
+          "address_1_based": "40501",
+          "address_0_based_dec": 500,
+          "address_0_based_hex": "0x01F4",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "code",
+          "note": "Most recent alarm code",
+          "rtu_read_frame_slave1_hex": "01 03 01 F4 00 01 C4 04"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "How do I wire a 2-wire USB-RS485 adapter to Mitsubishi FR-D700 RJ45?",
+          "a": "On the FR-D700 PU connector, tie RDA+SDA together as RS-485 D+ and RDB+SDB together as RS-485 D-, plus SG to GND."
+        },
+        {
+          "q": "Should I write frequency to 40014 or 40015?",
+          "a": "Always use 40014 (0-based address 13, RAM) for dynamic speed control so you don't wear out the drive's EEPROM."
+        }
+      ]
+    },
+    {
+      "slug": "schneider-altivar-atv320",
+      "name": "Schneider Electric Altivar ATV320 / ATV340",
+      "vendor": "Schneider Electric",
+      "category": "VFD / Drive",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/schneider-altivar-atv320/",
+      "serial_defaults": "19200 bps, 8-E-1, RJ45 Modbus Port",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Schneider Altivar Machine ATV320 / ATV340 drives using CiA 402 state machine (CMD 8501, LFR 8502, ETA 3201, RFR 3202, LCR 3204, ULN 3207).",
+      "gotchas": [
+        "Schneider Altivar drives strictly follow the CiA 402 state machine on CMD (8501): write 0x0006 (Shutdown) → 0x0007 (Switch On) → 0x000F (Enable Operation / Run).",
+        "Frequency reference LFR (8502) is in 0.1 Hz units (500 = 50.0 Hz), NOT 0.01 Hz.",
+        "Schneider RJ45 Modbus pinout puts D1 (B/+) on Pin 4 and D0 (A/-) on Pin 5, with Common on Pin 8."
+      ],
+      "registers": [
+        {
+          "parameter": "CMD Control Word",
+          "function_code": 3,
+          "address_1_based": "48502",
+          "address_0_based_dec": 8501,
+          "address_0_based_hex": "0x2135",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "CiA 402: 0x0006 → 0x0007 → 0x000F Run",
+          "rtu_read_frame_slave1_hex": "01 03 21 35 00 01 9E 38"
+        },
+        {
+          "parameter": "LFR Frequency Reference",
+          "function_code": 3,
+          "address_1_based": "48503",
+          "address_0_based_dec": 8502,
+          "address_0_based_hex": "0x2136",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 Hz",
+          "note": "500 = 50.0 Hz (signed for direction)",
+          "rtu_read_frame_slave1_hex": "01 03 21 36 00 01 6E 38"
+        },
+        {
+          "parameter": "ETA Status Word",
+          "function_code": 3,
+          "address_1_based": "43202",
+          "address_0_based_dec": 3201,
+          "address_0_based_hex": "0x0C81",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "CiA 402 drive state bits",
+          "rtu_read_frame_slave1_hex": "01 03 0C 81 00 01 D7 72"
+        },
+        {
+          "parameter": "RFR Output Frequency",
+          "function_code": 3,
+          "address_1_based": "43203",
+          "address_0_based_dec": 3202,
+          "address_0_based_hex": "0x0C82",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 Hz",
+          "note": "Actual motor frequency × 10",
+          "rtu_read_frame_slave1_hex": "01 03 0C 82 00 01 27 72"
+        },
+        {
+          "parameter": "LCR Motor Current",
+          "function_code": 3,
+          "address_1_based": "43205",
+          "address_0_based_dec": 3204,
+          "address_0_based_hex": "0x0C84",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 A",
+          "note": "Actual motor current × 10",
+          "rtu_read_frame_slave1_hex": "01 03 0C 84 00 01 C7 73"
+        },
+        {
+          "parameter": "ULN Mains Voltage",
+          "function_code": 3,
+          "address_1_based": "43208",
+          "address_0_based_dec": 3207,
+          "address_0_based_hex": "0x0C87",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "1 V",
+          "note": "Estimated mains/bus voltage",
+          "rtu_read_frame_slave1_hex": "01 03 0C 87 00 01 37 73"
+        },
+        {
+          "parameter": "LFT Last Fault Code",
+          "function_code": 3,
+          "address_1_based": "47122",
+          "address_0_based_dec": 7121,
+          "address_0_based_hex": "0x1BD1",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "code",
+          "note": "Active/last detected fault",
+          "rtu_read_frame_slave1_hex": "01 03 1B D1 00 01 D2 D7"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why is my Altivar ATV320 stuck in 'nst' or 'rdy' when writing 0x000F to 8501?",
+          "a": "CiA 402 requires transitioning through 0x0006 (Shutdown) first to clear 'Switch On Disabled', then 0x0007, then 0x000F."
+        },
+        {
+          "q": "Which pins on the ATV320 RJ45 jack are RS-485 D+ and D-?",
+          "a": "Pin 4 is D1 (D+), Pin 5 is D0 (D-), and Pin 8 is 0V Common. Avoid connecting Pin 7 (+10V/VP supply) to your USB adapter."
+        }
+      ]
+    },
+    {
+      "slug": "schneider-pm5100",
+      "name": "Schneider Electric PowerLogic PM5100 / PM5300",
+      "vendor": "Schneider Electric",
+      "category": "Power Meter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/schneider-pm5100/",
+      "serial_defaults": "19200 bps, 8-E-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Schneider PowerLogic PM5100, PM5110, PM5300, and PM5500 three-phase power meters covering phase currents, L-L/L-N voltages, active/reactive power, power factor, frequency, and kWh.",
+      "gotchas": [
+        "Schneider PM5000 series uses 1-based register numbers in its official Excel map (e.g., Current A = 3000 → send 0-based wire address 2999 in RTU frames!).",
+        "All live metering registers in the 3000–3110 block are IEEE-754 Float32 Big-Endian (ABCD) and must be read in even register counts (Qty = 2, 4, 6...).",
+        "Reading unused gaps between registers on PM5100 returns NaN (`0xFFC00000`) rather than an exception — do not assume NaN means a communication error."
+      ],
+      "registers": [
+        {
+          "parameter": "Current Phase A (I1)",
+          "function_code": 3,
+          "address_1_based": "43000",
+          "address_0_based_dec": 2999,
+          "address_0_based_hex": "0x0BB7",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "Manual reg 3000",
+          "rtu_read_frame_slave1_hex": "01 03 0B B7 00 02 76 09"
+        },
+        {
+          "parameter": "Current Phase B (I2)",
+          "function_code": 3,
+          "address_1_based": "43002",
+          "address_0_based_dec": 3001,
+          "address_0_based_hex": "0x0BB9",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "Manual reg 3002",
+          "rtu_read_frame_slave1_hex": "01 03 0B B9 00 02 17 CA"
+        },
+        {
+          "parameter": "Current Phase C (I3)",
+          "function_code": 3,
+          "address_1_based": "43004",
+          "address_0_based_dec": 3003,
+          "address_0_based_hex": "0x0BBB",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "Manual reg 3004",
+          "rtu_read_frame_slave1_hex": "01 03 0B BB 00 02 B6 0A"
+        },
+        {
+          "parameter": "Voltage L1-L2",
+          "function_code": 3,
+          "address_1_based": "43020",
+          "address_0_based_dec": 3019,
+          "address_0_based_hex": "0x0BCB",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "V",
+          "note": "Line-to-line voltage (manual reg 3020)",
+          "rtu_read_frame_slave1_hex": "01 03 0B CB 00 02 B7 D1"
+        },
+        {
+          "parameter": "Voltage L1-N",
+          "function_code": 3,
+          "address_1_based": "43028",
+          "address_0_based_dec": 3027,
+          "address_0_based_hex": "0x0BD3",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "V",
+          "note": "Line-to-neutral voltage (manual reg 3028)",
+          "rtu_read_frame_slave1_hex": "01 03 0B D3 00 02 37 D6"
+        },
+        {
+          "parameter": "Total Active Power",
+          "function_code": 3,
+          "address_1_based": "43060",
+          "address_0_based_dec": 3059,
+          "address_0_based_hex": "0x0BF3",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kW",
+          "note": "3-phase total kW (manual reg 3060)",
+          "rtu_read_frame_slave1_hex": "01 03 0B F3 00 02 36 1C"
+        },
+        {
+          "parameter": "Total Power Factor",
+          "function_code": 3,
+          "address_1_based": "43084",
+          "address_0_based_dec": 3083,
+          "address_0_based_hex": "0x0C0B",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "PF",
+          "note": "4-quadrant encoded PF (manual reg 3084)",
+          "rtu_read_frame_slave1_hex": "01 03 0C 0B 00 02 B6 99"
+        },
+        {
+          "parameter": "Frequency",
+          "function_code": 3,
+          "address_1_based": "43110",
+          "address_0_based_dec": 3109,
+          "address_0_based_hex": "0x0C25",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "Hz",
+          "note": "System frequency 50/60 Hz (manual reg 3110)",
+          "rtu_read_frame_slave1_hex": "01 03 0C 25 00 02 D6 90"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why do my Schneider PM5100 floats decode as garbage on address 3000?",
+          "a": "Off-by-one addressing! Schneider's manual lists 1-based register 3000, so the 0-based start address in the Modbus RTU packet is 2999 (0x0BB7)."
+        },
+        {
+          "q": "Why does Schneider PM5100 Power Factor show values like -1.85?",
+          "a": "PM5000 encodes 4-quadrant capacitive/inductive power factor into a -2..+2 range. Values >1 or <-1 require folding back around ±1 to get traditional 0..1 PF."
+        }
+      ]
+    },
+    {
+      "slug": "eastron-sdm630",
+      "name": "Eastron SDM630-Modbus V2 3-Phase Energy Meter",
+      "vendor": "Eastron",
+      "category": "Power Meter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/eastron-sdm630/",
+      "serial_defaults": "9600 bps, 8-N-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "ABCD",
+      "default_function_code": 4,
+      "summary": "Reference Modbus RTU input register map for Eastron SDM630-Modbus V2 / V3 three-phase DIN-rail energy meters covering per-phase voltage, current, total active power, frequency, and import/export kWh.",
+      "gotchas": [
+        "Eastron SDM630 exposes all live measurements ONLY on Function Code 04 (Read Input Registers, 3xxxx) — polling with FC03 returns Exception 0x02 or config registers!",
+        "Every SDM630 measurement is a 32-bit IEEE-754 Float in ABCD (Big-Endian) byte order, spaced 2 registers apart starting at 0x0000.",
+        "Maximum registers per single read request on SDM630 is typically 80 registers (40 floats); split large polls into 2–3 frames."
+      ],
+      "registers": [
+        {
+          "parameter": "Phase 1 Line-to-Neutral Voltage",
+          "function_code": 4,
+          "address_1_based": "30001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "V",
+          "note": "L1-N RMS voltage (30001)",
+          "rtu_read_frame_slave1_hex": "01 04 00 00 00 02 71 CB"
+        },
+        {
+          "parameter": "Phase 2 Line-to-Neutral Voltage",
+          "function_code": 4,
+          "address_1_based": "30003",
+          "address_0_based_dec": 2,
+          "address_0_based_hex": "0x0002",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "V",
+          "note": "L2-N RMS voltage (30003)",
+          "rtu_read_frame_slave1_hex": "01 04 00 02 00 02 D0 0B"
+        },
+        {
+          "parameter": "Phase 3 Line-to-Neutral Voltage",
+          "function_code": 4,
+          "address_1_based": "30005",
+          "address_0_based_dec": 4,
+          "address_0_based_hex": "0x0004",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "V",
+          "note": "L3-N RMS voltage (30005)",
+          "rtu_read_frame_slave1_hex": "01 04 00 04 00 02 30 0A"
+        },
+        {
+          "parameter": "Phase 1 Current",
+          "function_code": 4,
+          "address_1_based": "30007",
+          "address_0_based_dec": 6,
+          "address_0_based_hex": "0x0006",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "L1 RMS current (30007)",
+          "rtu_read_frame_slave1_hex": "01 04 00 06 00 02 91 CA"
+        },
+        {
+          "parameter": "Total System Active Power",
+          "function_code": 4,
+          "address_1_based": "30053",
+          "address_0_based_dec": 52,
+          "address_0_based_hex": "0x0034",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "W",
+          "note": "3-phase sum active power (30053)",
+          "rtu_read_frame_slave1_hex": "01 04 00 34 00 02 30 05"
+        },
+        {
+          "parameter": "Total System Power Factor",
+          "function_code": 4,
+          "address_1_based": "30063",
+          "address_0_based_dec": 62,
+          "address_0_based_hex": "0x003E",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "PF",
+          "note": "3-phase PF (30063)",
+          "rtu_read_frame_slave1_hex": "01 04 00 3E 00 02 10 07"
+        },
+        {
+          "parameter": "Line Frequency",
+          "function_code": 4,
+          "address_1_based": "30071",
+          "address_0_based_dec": 70,
+          "address_0_based_hex": "0x0046",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "Hz",
+          "note": "Grid frequency (30071)",
+          "rtu_read_frame_slave1_hex": "01 04 00 46 00 02 90 1E"
+        },
+        {
+          "parameter": "Total Active Energy",
+          "function_code": 4,
+          "address_1_based": "30343",
+          "address_0_based_dec": 342,
+          "address_0_based_hex": "0x0156",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kWh",
+          "note": "Cumulative total kWh (30343)",
+          "rtu_read_frame_slave1_hex": "01 04 01 56 00 02 90 27"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why does my Eastron SDM630 fail when reading with Function Code 03?",
+          "a": "SDM630 uses FC04 (Read Input Registers) for all real-time electrical readings and FC03/FC16 only for meter setup parameters (baud rate, slave ID, system type)."
+        },
+        {
+          "q": "What is the byte order of Eastron SDM630 Float32 registers?",
+          "a": "Standard IEEE-754 Big-Endian (ABCD): high word first, high byte first."
+        }
+      ]
+    },
+    {
+      "slug": "eastron-sdm120",
+      "name": "Eastron SDM120-Modbus 1-Phase Energy Meter",
+      "vendor": "Eastron",
+      "category": "Power Meter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/eastron-sdm120/",
+      "serial_defaults": "2400 bps (default!) or 9600 bps, 8-N-1, RS-485 RTU",
+      "byte_order": "ABCD",
+      "default_function_code": 4,
+      "summary": "Reference Modbus RTU input register map for Eastron SDM120-Modbus single-phase DIN-rail smart meters widely used in EV chargers, solar inverters, and Home Assistant energy monitoring.",
+      "gotchas": [
+        "Watch out for the factory baud rate: many Eastron SDM120 units ship at 2400 bps (8-N-1), NOT 9600 bps! If 9600 times out, immediately test 2400 bps.",
+        "Like SDM630, live measurements use FC04 (Read Input Registers) with IEEE-754 Float32 ABCD encoding.",
+        "To enter setup mode on the physical meter (to change baud rate or slave ID), hold the front button for 3 seconds until '-SET-' appears."
+      ],
+      "registers": [
+        {
+          "parameter": "Line Voltage",
+          "function_code": 4,
+          "address_1_based": "30001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "V",
+          "note": "RMS AC voltage (30001)",
+          "rtu_read_frame_slave1_hex": "01 04 00 00 00 02 71 CB"
+        },
+        {
+          "parameter": "Current",
+          "function_code": 4,
+          "address_1_based": "30007",
+          "address_0_based_dec": 6,
+          "address_0_based_hex": "0x0006",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "RMS AC current (30007)",
+          "rtu_read_frame_slave1_hex": "01 04 00 06 00 02 91 CA"
+        },
+        {
+          "parameter": "Active Power",
+          "function_code": 4,
+          "address_1_based": "30013",
+          "address_0_based_dec": 12,
+          "address_0_based_hex": "0x000C",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "W",
+          "note": "Real power (30013)",
+          "rtu_read_frame_slave1_hex": "01 04 00 0C 00 02 B1 C8"
+        },
+        {
+          "parameter": "Apparent Power",
+          "function_code": 4,
+          "address_1_based": "30019",
+          "address_0_based_dec": 18,
+          "address_0_based_hex": "0x0012",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "VA",
+          "note": "Apparent power (30019)",
+          "rtu_read_frame_slave1_hex": "01 04 00 12 00 02 D1 CE"
+        },
+        {
+          "parameter": "Reactive Power",
+          "function_code": 4,
+          "address_1_based": "30025",
+          "address_0_based_dec": 24,
+          "address_0_based_hex": "0x0018",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "VAr",
+          "note": "Reactive power (30025)",
+          "rtu_read_frame_slave1_hex": "01 04 00 18 00 02 F1 CC"
+        },
+        {
+          "parameter": "Power Factor",
+          "function_code": 4,
+          "address_1_based": "30031",
+          "address_0_based_dec": 30,
+          "address_0_based_hex": "0x001E",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "PF",
+          "note": "Power factor (30031)",
+          "rtu_read_frame_slave1_hex": "01 04 00 1E 00 02 11 CD"
+        },
+        {
+          "parameter": "Frequency",
+          "function_code": 4,
+          "address_1_based": "30071",
+          "address_0_based_dec": 70,
+          "address_0_based_hex": "0x0046",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "Hz",
+          "note": "Grid frequency (30071)",
+          "rtu_read_frame_slave1_hex": "01 04 00 46 00 02 90 1E"
+        },
+        {
+          "parameter": "Total Active Energy",
+          "function_code": 4,
+          "address_1_based": "30343",
+          "address_0_based_dec": 342,
+          "address_0_based_hex": "0x0156",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kWh",
+          "note": "Total cumulative kWh (30343)",
+          "rtu_read_frame_slave1_hex": "01 04 01 56 00 02 90 27"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why is my new Eastron SDM120 not answering at 9600 baud?",
+          "a": "Factory default on Eastron SDM120M/SDM120CT is 2400 bps, 8-N-1, Slave ID 1. Try 2400 baud first before checking RS-485 A/B polarity."
+        },
+        {
+          "q": "Can I read all SDM120 registers in one FC04 request?",
+          "a": "Voltage through Frequency spans 0x0000–0x0047 (72 registers), but polling smaller blocks (e.g., 0x0000 qty 32, then 0x0046 qty 2) avoids timeout on 2400 bps links."
+        }
+      ]
+    },
+    {
+      "slug": "schneider-iem3155",
+      "name": "Schneider Electric Acti9 iEM3155 / iEM3255 Meter",
+      "vendor": "Schneider Electric",
+      "category": "Power Meter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/schneider-iem3155/",
+      "serial_defaults": "19200 bps, 8-E-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Schneider Acti9 iEM3155 and iEM3255 DIN-rail 3-phase energy meters sharing the PM5000 Float32 register convention (currents, voltages, total kW, and 64-bit Wh energy).",
+      "gotchas": [
+        "Just like PM5100, Schneider iEM3000 manuals list 1-based registers — subtract 1 for the 0-based RTU address (e.g., manual 3000 → wire address 2999).",
+        "Total Active Energy Import (manual reg 3204 / wire 3203) is an Int64 (4 registers, in Wh), NOT a 2-register Float32.",
+        "Default parity is Even (19200-8-E-1); check the meter LCD menu under Comm to confirm parity and address."
+      ],
+      "registers": [
+        {
+          "parameter": "Current Phase 1 (I1)",
+          "function_code": 3,
+          "address_1_based": "43000",
+          "address_0_based_dec": 2999,
+          "address_0_based_hex": "0x0BB7",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "Manual reg 3000",
+          "rtu_read_frame_slave1_hex": "01 03 0B B7 00 02 76 09"
+        },
+        {
+          "parameter": "Current Phase 2 (I2)",
+          "function_code": 3,
+          "address_1_based": "43002",
+          "address_0_based_dec": 3001,
+          "address_0_based_hex": "0x0BB9",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "Manual reg 3002",
+          "rtu_read_frame_slave1_hex": "01 03 0B B9 00 02 17 CA"
+        },
+        {
+          "parameter": "Current Phase 3 (I3)",
+          "function_code": 3,
+          "address_1_based": "43004",
+          "address_0_based_dec": 3003,
+          "address_0_based_hex": "0x0BBB",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "A",
+          "note": "Manual reg 3004",
+          "rtu_read_frame_slave1_hex": "01 03 0B BB 00 02 B6 0A"
+        },
+        {
+          "parameter": "Voltage L1-N",
+          "function_code": 3,
+          "address_1_based": "43028",
+          "address_0_based_dec": 3027,
+          "address_0_based_hex": "0x0BD3",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "V",
+          "note": "Manual reg 3028",
+          "rtu_read_frame_slave1_hex": "01 03 0B D3 00 02 37 D6"
+        },
+        {
+          "parameter": "Total Active Power",
+          "function_code": 3,
+          "address_1_based": "43060",
+          "address_0_based_dec": 3059,
+          "address_0_based_hex": "0x0BF3",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "kW",
+          "note": "Manual reg 3060",
+          "rtu_read_frame_slave1_hex": "01 03 0B F3 00 02 36 1C"
+        },
+        {
+          "parameter": "Frequency",
+          "function_code": 3,
+          "address_1_based": "43110",
+          "address_0_based_dec": 3109,
+          "address_0_based_hex": "0x0C25",
+          "quantity": 2,
+          "data_type": "Float32",
+          "byte_order": "ABCD",
+          "unit": "Hz",
+          "note": "Manual reg 3110",
+          "rtu_read_frame_slave1_hex": "01 03 0C 25 00 02 D6 90"
+        },
+        {
+          "parameter": "Total Active Energy Import",
+          "function_code": 3,
+          "address_1_based": "43204",
+          "address_0_based_dec": 3203,
+          "address_0_based_hex": "0x0C83",
+          "quantity": 4,
+          "data_type": "Int64",
+          "byte_order": "ABCD",
+          "unit": "Wh",
+          "note": "4-register 64-bit integer (manual reg 3204)",
+          "rtu_read_frame_slave1_hex": "01 03 0C 83 00 04 B6 B1"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why does iEM3155 energy register 3204 look wrong as a Float32?",
+          "a": "Register 3204 (0-based 3203) is a 64-bit signed integer (4 consecutive registers) in Watt-hours (Wh), not an IEEE-754 float."
+        },
+        {
+          "q": "Does iEM3155 use the same register map as PM5100?",
+          "a": "Yes, core electrical measurements (2999–3109 0-based) align closely with Schneider's PowerLogic PM5000 architecture."
+        }
+      ]
+    },
+    {
+      "slug": "acrel-adl400",
+      "name": "Acrel ADL400 / ADL200 3-Phase DIN-Rail Meter",
+      "vendor": "Acrel",
+      "category": "Power Meter",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/acrel-adl400/",
+      "serial_defaults": "9600 bps, 8-N-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "ABCD",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Acrel ADL400 (3-phase) and ADL200 (1-phase) smart energy meters commonly paired with solar hybrid inverters, covering integer-scaled voltages, currents, power, and kWh.",
+      "gotchas": [
+        "Unlike Eastron or Schneider, Acrel ADL400 stores voltages, currents, and power as scaled 16-bit/32-bit integers (0.1 V, 0.01 A, 0.001 kW), NOT Float32!",
+        "Total Active Energy at 0x0000 is a 32-bit unsigned integer (UInt32, 0.01 kWh per count).",
+        "Acrel ADL400 uses Function Code 03 (Read Holding Registers) for all electrical measurements."
+      ],
+      "registers": [
+        {
+          "parameter": "Total Active Energy",
+          "function_code": 3,
+          "address_1_based": "40001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 2,
+          "data_type": "UInt32",
+          "byte_order": "ABCD",
+          "unit": "0.01 kWh",
+          "note": "Divide by 100 for kWh",
+          "rtu_read_frame_slave1_hex": "01 03 00 00 00 02 C4 0B"
+        },
+        {
+          "parameter": "Forward Active Energy",
+          "function_code": 3,
+          "address_1_based": "40011",
+          "address_0_based_dec": 10,
+          "address_0_based_hex": "0x000A",
+          "quantity": 2,
+          "data_type": "UInt32",
+          "byte_order": "ABCD",
+          "unit": "0.01 kWh",
+          "note": "Import energy ÷ 100",
+          "rtu_read_frame_slave1_hex": "01 03 00 0A 00 02 E4 09"
+        },
+        {
+          "parameter": "Phase A Voltage (Ua)",
+          "function_code": 3,
+          "address_1_based": "40098",
+          "address_0_based_dec": 97,
+          "address_0_based_hex": "0x0061",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 V",
+          "note": "Divide by 10 for Volts",
+          "rtu_read_frame_slave1_hex": "01 03 00 61 00 01 D5 D4"
+        },
+        {
+          "parameter": "Phase B Voltage (Ub)",
+          "function_code": 3,
+          "address_1_based": "40099",
+          "address_0_based_dec": 98,
+          "address_0_based_hex": "0x0062",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 V",
+          "note": "Divide by 10 for Volts",
+          "rtu_read_frame_slave1_hex": "01 03 00 62 00 01 25 D4"
+        },
+        {
+          "parameter": "Phase C Voltage (Uc)",
+          "function_code": 3,
+          "address_1_based": "40100",
+          "address_0_based_dec": 99,
+          "address_0_based_hex": "0x0063",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 V",
+          "note": "Divide by 10 for Volts",
+          "rtu_read_frame_slave1_hex": "01 03 00 63 00 01 74 14"
+        },
+        {
+          "parameter": "Phase A Current (Ia)",
+          "function_code": 3,
+          "address_1_based": "40101",
+          "address_0_based_dec": 100,
+          "address_0_based_hex": "0x0064",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 A",
+          "note": "Divide by 100 for Amps",
+          "rtu_read_frame_slave1_hex": "01 03 00 64 00 01 C5 D5"
+        },
+        {
+          "parameter": "Total Active Power (P)",
+          "function_code": 3,
+          "address_1_based": "40107",
+          "address_0_based_dec": 106,
+          "address_0_based_hex": "0x006A",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.001 kW",
+          "note": "Signed integer × 1 W",
+          "rtu_read_frame_slave1_hex": "01 03 00 6A 00 01 A4 16"
+        },
+        {
+          "parameter": "Grid Frequency",
+          "function_code": 3,
+          "address_1_based": "40120",
+          "address_0_based_dec": 119,
+          "address_0_based_hex": "0x0077",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.01 Hz",
+          "note": "5000 = 50.00 Hz",
+          "rtu_read_frame_slave1_hex": "01 03 00 77 00 01 34 10"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why are my Acrel ADL400 values huge when decoded as Float32?",
+          "a": "Acrel ADL400 uses scaled integers (UInt16 / Int16 / UInt32), not IEEE-754 floats. For example, 2305 in 0x0061 means 230.5 V."
+        },
+        {
+          "q": "Can I use FC04 on Acrel ADL400?",
+          "a": "Use FC03 (Read Holding Registers); most Acrel ADL400 firmware versions map all live registers under FC03."
+        }
+      ]
+    },
+    {
+      "slug": "omron-e5cc",
+      "name": "Omron E5CC / E5EC PID Temperature Controller",
+      "vendor": "Omron",
+      "category": "Controller / IO",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/omron-e5cc/",
+      "serial_defaults": "9600 bps, 8-E-2 (default!) or 8-N-1, RS-485 RTU",
+      "byte_order": "AB",
+      "default_function_code": 3,
+      "summary": "Reference Modbus RTU register map for Omron E5CC, E5EC, and E5DC PID temperature controllers covering Process Value (PV), Set Point (SP), Manipulated Variable (MV), Status, and Run/Stop control.",
+      "gotchas": [
+        "Omron E5CC defaults to CompoWay/F protocol! Change the Communications Setting Level parameter `PSEL` from `CWF` to `Mod` (Modbus) and power-cycle the controller.",
+        "Omron provides TWO parallel Modbus maps: 4-byte 32-bit mode (0x0000 block) and 2-byte 16-bit mode (0x2000 block). Most PLCs prefer the 16-bit 0x2000 block!",
+        "Decimal point scaling depends on sensor type (e.g., 0.1 °C for Pt100 means raw value 254 = 25.4 °C)."
+      ],
+      "registers": [
+        {
+          "parameter": "Process Value (PV) — 16-bit",
+          "function_code": 3,
+          "address_1_based": "48193",
+          "address_0_based_dec": 8192,
+          "address_0_based_hex": "0x2000",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 °C",
+          "note": "Live measured temperature",
+          "rtu_read_frame_slave1_hex": "01 03 20 00 00 01 8F CA"
+        },
+        {
+          "parameter": "Status (Low Word)",
+          "function_code": 3,
+          "address_1_based": "48194",
+          "address_0_based_dec": 8193,
+          "address_0_based_hex": "0x2001",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "bitmask",
+          "note": "Run/Stop, Alarms, Sensor Error",
+          "rtu_read_frame_slave1_hex": "01 03 20 01 00 01 DE 0A"
+        },
+        {
+          "parameter": "Internal Set Point (SP)",
+          "function_code": 3,
+          "address_1_based": "48195",
+          "address_0_based_dec": 8194,
+          "address_0_based_hex": "0x2002",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 °C",
+          "note": "Active target temperature",
+          "rtu_read_frame_slave1_hex": "01 03 20 02 00 01 2E 0A"
+        },
+        {
+          "parameter": "MV Monitor (Heating)",
+          "function_code": 3,
+          "address_1_based": "48197",
+          "address_0_based_dec": 8196,
+          "address_0_based_hex": "0x2004",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 %",
+          "note": "PID output 0.0–100.0%",
+          "rtu_read_frame_slave1_hex": "01 03 20 04 00 01 CE 0B"
+        },
+        {
+          "parameter": "Set Point Write (SP)",
+          "function_code": 3,
+          "address_1_based": "48452",
+          "address_0_based_dec": 8451,
+          "address_0_based_hex": "0x2103",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 °C",
+          "note": "Write target SP via FC06",
+          "rtu_read_frame_slave1_hex": "01 03 21 03 00 01 7E 36"
+        },
+        {
+          "parameter": "Process Value (PV) — 32-bit",
+          "function_code": 3,
+          "address_1_based": "40001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 2,
+          "data_type": "Int32",
+          "byte_order": "ABCD",
+          "unit": "0.1 °C",
+          "note": "Alternate 32-bit map",
+          "rtu_read_frame_slave1_hex": "01 03 00 00 00 02 C4 0B"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why doesn't my Omron E5CC respond to Modbus RTU out of the box?",
+          "a": "Factory default protocol on E5CC is Omron CompoWay/F (`PSEL = CWF`). Enter the Communications level, set `PSEL = Mod`, set `BPS`, `PRTY`, `SBIT`, and cycle power."
+        },
+        {
+          "q": "Should I poll 0x0000 or 0x2000 on Omron E5CC?",
+          "a": "Use the 0x2000 block for clean 16-bit Int16 registers (1 register per parameter) unless you specifically need 32-bit integer resolution."
+        }
+      ]
+    },
+    {
+      "slug": "autonics-tk4s",
+      "name": "Autonics TK4S / TK4N PID Temperature Controller",
+      "vendor": "Autonics",
+      "category": "Controller / IO",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/autonics-tk4s/",
+      "serial_defaults": "9600 bps, 8-N-2 (default) or 8-N-1, RS-485 RTU",
+      "byte_order": "AB",
+      "default_function_code": 4,
+      "summary": "Reference Modbus RTU register map for Autonics TK4S / TK4M / TK4N temperature controllers including Present Value (PV), Decimal Point Position, Set Value (SV), Heating MV, and Run/Stop.",
+      "gotchas": [
+        "Autonics TK4S reads live Present Value (PV) via FC04 (Input Register 0x03E8 / 31001) and writes Set Value (SV) via FC06 (Holding Register 0x0000 / 40001).",
+        "Read Input Register 0x03E9 (Decimal Point Position: 0, 1, 2, 3) to scale PV accurately without hardcoding.",
+        "Default stop bits on Autonics TK series is often 2 stop bits (9600-8-N-2); verify `StP` in Parameter Group 5."
+      ],
+      "registers": [
+        {
+          "parameter": "Present Value (PV)",
+          "function_code": 4,
+          "address_1_based": "31001",
+          "address_0_based_dec": 1000,
+          "address_0_based_hex": "0x03E8",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "scaled",
+          "note": "Live sensor reading (31001)",
+          "rtu_read_frame_slave1_hex": "01 04 03 E8 00 01 B1 BA"
+        },
+        {
+          "parameter": "Decimal Point Position",
+          "function_code": 4,
+          "address_1_based": "31002",
+          "address_0_based_dec": 1001,
+          "address_0_based_hex": "0x03E9",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0–3",
+          "note": "0=1, 1=0.1, 2=0.01, 3=0.001 (31002)",
+          "rtu_read_frame_slave1_hex": "01 04 03 E9 00 01 E0 7A"
+        },
+        {
+          "parameter": "Set Value Monitor (SV)",
+          "function_code": 4,
+          "address_1_based": "31004",
+          "address_0_based_dec": 1003,
+          "address_0_based_hex": "0x03EB",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "scaled",
+          "note": "Active SV (31004)",
+          "rtu_read_frame_slave1_hex": "01 04 03 EB 00 01 41 BA"
+        },
+        {
+          "parameter": "Heating MV Output",
+          "function_code": 4,
+          "address_1_based": "31005",
+          "address_0_based_dec": 1004,
+          "address_0_based_hex": "0x03EC",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 %",
+          "note": "0..1000 = 0.0–100.0% (31005)",
+          "rtu_read_frame_slave1_hex": "01 04 03 EC 00 01 F0 7B"
+        },
+        {
+          "parameter": "Set Value Write (SV)",
+          "function_code": 3,
+          "address_1_based": "40001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "scaled",
+          "note": "Write target SV via FC06 (40001)",
+          "rtu_read_frame_slave1_hex": "01 03 00 00 00 01 84 0A"
+        },
+        {
+          "parameter": "Run / Stop Control",
+          "function_code": 3,
+          "address_1_based": "40051",
+          "address_0_based_dec": 50,
+          "address_0_based_hex": "0x0032",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "enum",
+          "note": "0=RUN, 1=STOP (40051)",
+          "rtu_read_frame_slave1_hex": "01 03 00 32 00 01 25 C5"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Why do I read 0 when polling Holding Register 0x03E8 on Autonics TK4S?",
+          "a": "PV is an Input Register (FC04, 31001), not a Holding Register (FC03). Switch Function Code to 04."
+        },
+        {
+          "q": "What does PV = 31000 mean on Autonics TK4S?",
+          "a": "Values near 31000 or -31000 indicate open thermocouple / sensor break (OPEN) or over-range fault."
+        }
+      ]
+    },
+    {
+      "slug": "sht20-rs485-sensor",
+      "name": "XY-MD02 / SHT20 RS-485 Temp & Humidity Sensor",
+      "vendor": "Generic Industrial Sensor",
+      "category": "Controller / IO",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/sht20-rs485-sensor/",
+      "serial_defaults": "9600 bps, 8-N-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "AB",
+      "default_function_code": 4,
+      "summary": "Reference Modbus RTU register map for ubiquitous XY-MD02 / SHT20 / SHT30 RS-485 industrial temperature and humidity transmitters used in cabinets, greenhouses, and PLC test benches.",
+      "gotchas": [
+        "XY-MD02 SHT20 transmitters expose Temperature and Humidity at Input Registers 0x0001 and 0x0002 (NOT 0x0000!) using Function Code 04.",
+        "Temperature is a signed 16-bit integer (Int16, two's complement for negative °C) scaled by 0.1 °C (e.g., 245 = 24.5 °C).",
+        "Changing Slave ID (0x0101) or Baud Rate (0x0102) uses FC06 (Write Single Register) and requires a power cycle."
+      ],
+      "registers": [
+        {
+          "parameter": "Temperature",
+          "function_code": 4,
+          "address_1_based": "30002",
+          "address_0_based_dec": 1,
+          "address_0_based_hex": "0x0001",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 °C",
+          "note": "Signed Int16 ÷ 10 (e.g. 245 = 24.5 °C)",
+          "rtu_read_frame_slave1_hex": "01 04 00 01 00 01 60 0A"
+        },
+        {
+          "parameter": "Relative Humidity",
+          "function_code": 4,
+          "address_1_based": "30003",
+          "address_0_based_dec": 2,
+          "address_0_based_hex": "0x0002",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "0.1 %RH",
+          "note": "Unsigned UInt16 ÷ 10 (e.g. 582 = 58.2%)",
+          "rtu_read_frame_slave1_hex": "01 04 00 02 00 01 90 0A"
+        },
+        {
+          "parameter": "Device Slave Address",
+          "function_code": 3,
+          "address_1_based": "40258",
+          "address_0_based_dec": 257,
+          "address_0_based_hex": "0x0101",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "1–247",
+          "note": "RW config (default 1)",
+          "rtu_read_frame_slave1_hex": "01 03 01 01 00 01 D4 36"
+        },
+        {
+          "parameter": "Baud Rate Code",
+          "function_code": 3,
+          "address_1_based": "40259",
+          "address_0_based_dec": 258,
+          "address_0_based_hex": "0x0102",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "enum",
+          "note": "9600 / 14400 / 19200",
+          "rtu_read_frame_slave1_hex": "01 03 01 02 00 01 24 36"
+        },
+        {
+          "parameter": "Temperature Calibration Offset",
+          "function_code": 3,
+          "address_1_based": "40260",
+          "address_0_based_dec": 259,
+          "address_0_based_hex": "0x0103",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 °C",
+          "note": "-100..+100 (-10.0 to +10.0 °C)",
+          "rtu_read_frame_slave1_hex": "01 03 01 03 00 01 75 F6"
+        },
+        {
+          "parameter": "Humidity Calibration Offset",
+          "function_code": 3,
+          "address_1_based": "40261",
+          "address_0_based_dec": 260,
+          "address_0_based_hex": "0x0104",
+          "quantity": 1,
+          "data_type": "Int16",
+          "byte_order": "AB",
+          "unit": "0.1 %RH",
+          "note": "-100..+100",
+          "rtu_read_frame_slave1_hex": "01 03 01 04 00 01 C4 37"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "What exact HEX frame reads both Temperature and Humidity from XY-MD02?",
+          "a": "Send `01 04 00 01 00 02 20 0B` (Slave 1, FC04, Start 0x0001, Qty 2). Response bytes 3–4 are Temp ×10 and bytes 5–6 are Humidity ×10."
+        },
+        {
+          "q": "Why do negative temperatures show 65500 instead of -3.6 °C?",
+          "a": "Interpret the 16-bit register as signed Int16 (two's complement): if value > 32767, subtract 65536 before dividing by 10."
+        }
+      ]
+    },
+    {
+      "slug": "waveshare-8ch-modbus-relay",
+      "name": "Waveshare 8-Ch RS-485 Modbus RTU Relay Module",
+      "vendor": "Waveshare",
+      "category": "Controller / IO",
+      "url": "https://modbusbench.odbus-ench.workers.dev/maps/waveshare-8ch-modbus-relay/",
+      "serial_defaults": "9600 bps, 8-N-1, RS-485 RTU (Default Slave ID: 1)",
+      "byte_order": "AB",
+      "default_function_code": 1,
+      "summary": "Reference Modbus RTU coil and register map for Waveshare 8-Channel Industrial RS-485 Modbus RTU Relay Modules covering individual relay control (FC05), all-relays mask (FC0F), and firmware/address config.",
+      "gotchas": [
+        "Individual relays are controlled via Function Code 05 (Write Single Coil): 0xFF00 turns ON, 0x0000 turns OFF, and 0x5500 toggles (Waveshare extension).",
+        "To read all 8 relay states at once, send FC01 (Read Coils) Start 0x0000 Quantity 8 (`01 01 00 00 00 08 3D CC`).",
+        "Device address configuration lives at Holding Register 0x4000 (16384), and software version at 0x8000."
+      ],
+      "registers": [
+        {
+          "parameter": "Relay Channels 1–8 Status",
+          "function_code": 1,
+          "address_1_based": "00001",
+          "address_0_based_dec": 0,
+          "address_0_based_hex": "0x0000",
+          "quantity": 8,
+          "data_type": "Coils (8)",
+          "byte_order": "bit",
+          "unit": "ON/OFF",
+          "note": "FC01 read all 8 relays; FC05 write 0xFF00/0x0000",
+          "rtu_read_frame_slave1_hex": "01 01 00 00 00 08 3D CC"
+        },
+        {
+          "parameter": "All Relays Broadcast Control",
+          "function_code": 1,
+          "address_1_based": "00256",
+          "address_0_based_dec": 255,
+          "address_0_based_hex": "0x00FF",
+          "quantity": 1,
+          "data_type": "Coil (All)",
+          "byte_order": "special",
+          "unit": "0xFF00/0x0000",
+          "note": "FC05 to 0x00FF switches all 8 relays together",
+          "rtu_read_frame_slave1_hex": "01 01 00 FF 00 01 CD FA"
+        },
+        {
+          "parameter": "Baud Rate & Parity Config",
+          "function_code": 3,
+          "address_1_based": "48193",
+          "address_0_based_dec": 8192,
+          "address_0_based_hex": "0x2000",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "code",
+          "note": "High byte: parity, Low byte: baud code",
+          "rtu_read_frame_slave1_hex": "01 03 20 00 00 01 8F CA"
+        },
+        {
+          "parameter": "Device Slave Address",
+          "function_code": 3,
+          "address_1_based": "56385",
+          "address_0_based_dec": 16384,
+          "address_0_based_hex": "0x4000",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "1–255",
+          "note": "FC06 write new Slave ID",
+          "rtu_read_frame_slave1_hex": "01 03 40 00 00 01 91 CA"
+        },
+        {
+          "parameter": "Firmware Version",
+          "function_code": 3,
+          "address_1_based": "72769",
+          "address_0_based_dec": 32768,
+          "address_0_based_hex": "0x8000",
+          "quantity": 1,
+          "data_type": "UInt16",
+          "byte_order": "AB",
+          "unit": "ver",
+          "note": "Read via FC03 (e.g. 0x0064 = v1.00)",
+          "rtu_read_frame_slave1_hex": "01 03 80 00 00 01 AD CA"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "What exact HEX frame turns ON Relay 1 on a Waveshare 8-Ch module?",
+          "a": "Send `01 05 00 00 FF 00 8C 3A` (Slave 1, FC05, Coil 0x0000, Value 0xFF00). Send `01 05 00 00 00 00 CD CA` to turn it OFF."
+        },
+        {
+          "q": "How do I read all 8 relay states in one poll?",
+          "a": "Send `01 01 00 00 00 08 3D CC` (Slave 1, FC01, Start 0, Qty 8); the single returned data byte is a bitmask of Relays 1–8."
+        }
+      ]
+    }
+  ]
+}
